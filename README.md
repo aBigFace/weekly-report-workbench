@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="#快速安装">快速安装</a> ·
+  <a href="#打开本地工作台">打开工作台</a> ·
   <a href="#使用方式">使用方式</a> ·
   <a href="#界面预览">界面预览</a> ·
   <a href="#项目结构">项目结构</a> ·
@@ -135,15 +136,34 @@ git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXIT
 
 ![日报填写页面，包含今日工作、明日计划和汇报对象](docs/assets/daily.png)
 
-## 本地网页
+## 打开本地工作台
 
-Windows 双击 `周报工作台.bat`，macOS 双击 `周报工作台.command`。也可以运行：
+想直接看到可操作的 GUI，请先克隆项目并进入项目目录，然后启动本地网页工作台。
+
+```bash
+git clone https://github.com/aBigFace/weekly-report-workbench.git
+cd weekly-report-workbench
+```
+
+**macOS / Linux**
 
 ```bash
 python3 launch.py
 ```
 
-浏览器打开 `http://127.0.0.1:8765/`。首次运行可能需要联网安装依赖。保持终端窗口开启，按 Ctrl+C 停止服务。
+**Windows · PowerShell**
+
+```powershell
+py -3 launch.py
+```
+
+也可以在项目目录双击 macOS 的 `周报工作台.command` 或 Windows 的 `周报工作台.bat`。首次启动可能需要联网安装依赖。启动后浏览器会自动打开 [本地工作台](http://127.0.0.1:8765/)，也可手动访问该地址。保持终端开启，按 Ctrl+C 停止服务。
+
+在页面顶部选择 **日报** 或 **周报**。日报默认显示今天；首次使用请按页面提示登录企业微信。周报涉及项目查询和正式提交时需要登录内管系统。
+
+### 在 AI 客户端里打开 GUI
+
+在 Codex 等具备本地终端能力的客户端中，可以直接说「打开本地日报工作台的 GUI 界面」或「打开本地周报工作台」。请让客户端在已克隆的项目目录运行 `python3 launch.py`（Windows 使用 `py -3 launch.py`），并打开 `http://127.0.0.1:8765/`。需要查看日报时，点击顶部的 **日报**。MCP 工具调用与本地网页可分别使用，打开网页需要本地运行服务。
 
 ## 项目结构
 
