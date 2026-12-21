@@ -105,6 +105,7 @@
       if (b === button) b.setAttribute('aria-current','page');
       else b.removeAttribute('aria-current');
     }
+    window.dispatchEvent(new CustomEvent('report-view-changed', {detail:daily ? 'daily' : 'weekly'}));
     if (daily) {
       if (loaded) restoreDraft().catch(e => notice(e.message, true));
       else load();

@@ -20,6 +20,7 @@ from report_workbench.integrations import wecom_daily
 from report_workbench.integrations import platform_http
 from report_workbench.integrations import wecom_session
 from report_workbench.integrations import wecom_qr
+from report_workbench.integrations import session_checks
 from report_workbench.core.weekly import FLOW, FORM, CHILD
 from report_workbench.paths import initialize_storage
 from report_workbench.core import daily_drafts
@@ -89,6 +90,14 @@ def profile_info():
 @app.get("/api/account-status")
 def account_status():
     return jsonify(authenticated=bool(session_cookie))
+
+
+@app.get("/api/session-check")
+def check_sessions():
+    try:
+        return jsonify(session_checks.check_report(request.args.get("report", "weekly")))
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
 
 
 @app.get("/api/profile/avatar")
@@ -371,6 +380,9 @@ def projects():
 def report():
     data = request.get_json(silent=True) or {}
     try:
+        checks = session_checks.check_report("weekly")
+        if any(state != "valid" for state in checks.values()):
+            return jsonify(error="周报需要有效的企业微信和内管系统会话，请检查登录状态", sessions=checks), 400
         if not session_cookie:
             raise ValueError("请先保存登录 Cookie")
         if data.get("submit") is True:

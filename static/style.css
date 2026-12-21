@@ -45,6 +45,13 @@ body {
 #refresh-profile { font-size: 11px; padding: 5px 8px; }
 main { max-width: 1280px; margin: auto; padding: 32px 32px 56px; }
 .page-intro { margin-bottom: 26px; }
+.session-status {
+  margin: -10px 0 18px; padding: 12px 15px; border: 1px solid #e6ce9f;
+  border-radius: 12px; background: #fff8e9; color: #704b16; font-size: 14px;
+}
+.session-status > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.session-status > div + div { margin-top: 8px; }
+.session-status button { padding: 5px 10px; font-size: 12px; }
 .eyebrow { color: var(--green); font-size: 12px; font-weight: 650; letter-spacing: .06em; }
 h1, h2, p { margin: 0; }
 h1 { font-size: clamp(30px,3.5vw,44px); font-weight: 720; line-height: 1.25; letter-spacing: -.045em; margin: 5px 0; }

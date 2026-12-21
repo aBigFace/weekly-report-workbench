@@ -8,7 +8,7 @@
 <script defer src="{{ url_for('static', filename='app.js') }}"></script>
 <script defer src="{{ url_for('static', filename='report-nav.js') }}"></script>
 </head>
-<body class="{% if not has_cookie %}auth-locked{% endif %}">
+<body>
 <header class="topbar">
 <div class="top-inner">
 <div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3.75h8l4 4V20H5V3.75h2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 4v4.5H19M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
@@ -51,6 +51,7 @@
 <main>
 <div id="weekly-view">
 <div class="page-intro"><div class="eyebrow">项目管理 / 周报</div><h1>填写周报</h1><p>选择项目，记录每天的工作进展。</p></div>
+<div id="weekly-session-status" class="session-status" role="status" hidden></div>
 <div class="editor-layout">
 <section class="workspace">
 <div class="records-heading"><div><h2>每日工作记录</h2><p id="range"></p></div><button id="add" class="secondary">＋ 添加明细</button></div>
@@ -130,6 +131,7 @@
 </dialog>
 <section id="daily-view" hidden>
 <div class="page-intro"><div class="eyebrow">企业微信 / 日报</div><h1>填写今日日报</h1><p><time id="daily-today"></time> · 使用已保存的企微会话，通过协议提交日报。</p></div>
+<div id="daily-session-status" class="session-status" role="status" hidden></div>
 <div class="daily-layout">
 <section class="side-panel"><h2>日报内容</h2>
 <div id="daily-fields" class="daily-fields"></div>

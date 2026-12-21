@@ -402,8 +402,10 @@ $('#account-login').onclick = async () => {
     await api('/api/account-login',{username,password});
     if (document.body.classList.contains('auth-locked')) { location.reload(); return; }
     setAccountState(true);
+    $('#login-dialog').close();
     dirty(); message('内管系统登录成功，会话已保存。');
     await loadProfile();
+    checkReportSessions(currentReport());
   } catch(e) { message(e.message,true); }
   finally { $('#login-password').value = ''; button.disabled = false; }
 };
@@ -682,6 +684,50 @@ async function ensureWecomLogin() {
     if (!data.authenticated && !document.body.classList.contains('auth-locked')) openWecomQr();
   } catch { /* The status area reports service connectivity. */ }
 }
+let sessionCheckGeneration = 0;
+async function checkReportSessions(report) {
+  const generation = ++sessionCheckGeneration;
+  const panel = $('#' + report + '-session-status');
+  if (!panel) return;
+  panel.hidden = false;
+  panel.textContent = '正在验证登录状态…';
+  try {
+    const response = await fetch('/api/session-check?report=' + report);
+    const states = await response.json();
+    if (generation !== sessionCheckGeneration) return;
+    if (report === 'weekly') {
+      setAccountState(states.platform === 'valid');
+      if (states.platform === 'valid' && $('#profile-card').hidden) loadProfile();
+    }
+    if (!response.ok) throw new Error();
+    panel.replaceChildren();
+    const labels = {wecom:'企业微信', platform:'内管系统'};
+    for (const [service, state] of Object.entries(states)) {
+      if (state === 'valid') continue;
+      const item = document.createElement('div');
+      const text = document.createElement('span');
+      text.textContent = labels[service] + (state === 'unavailable' ? '连接失败，请稍后重试' :
+        state === 'missing' ? '尚未登录' : '登录可能已失效');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondary';
+      button.textContent = state === 'unavailable' ? '重新验证' : '重新登录';
+      button.onclick = () => {
+        if (state === 'unavailable') checkReportSessions(report);
+        else if (service === 'wecom') openWecomQr();
+        else $('#login-dialog').showModal();
+      };
+      item.append(text, button);
+      panel.append(item);
+    }
+    panel.hidden = !panel.children.length;
+  } catch (_) {
+    if (generation === sessionCheckGeneration) panel.textContent = '登录验证服务连接失败，请刷新重试。';
+  }
+}
+function currentReport() { return $('#daily-view').hidden ? 'weekly' : 'daily'; }
+window.addEventListener('report-view-changed', e => checkReportSessions(e.detail));
+window.addEventListener('wecom-authenticated', () => checkReportSessions(currentReport()));
 function setWecomHeader(connected, name = '') {
   $('#wecom-header-name').textContent = name || '企业微信';
   $('#wecom-header-status').textContent = connected ? '已连接' : '未登录';
@@ -989,8 +1035,7 @@ async function initializeDrafts() {
     changeWeek(); showSelected();
     await checkWecom();
     if (wecomConfigured) importWecom(false);
-    ensureWecomLogin();
-    if ($('#status').textContent.trim() === '已登录') loadProfile();
+    checkReportSessions(currentReport());
   } catch(e) {
     $('#draft-status').textContent = e.message + '，请刷新重试';
     $('#add').disabled = true;
@@ -999,26 +1044,5 @@ async function initializeDrafts() {
     $('#week').disabled = true;
   } finally { main.inert = false; }
 }
-if (document.body.classList.contains('auth-locked')) {
-  const dialog = $('#login-dialog');
-  dialog.addEventListener('cancel', e => e.preventDefault());
-  $('#close-login').hidden = true;
-  dialog.showModal();
-  const checkSharedLogin = async () => {
-    try {
-      const response = await fetch('/api/account-status');
-      if ((await response.json()).authenticated) location.reload();
-    } catch (_) {}
-  };
-  setInterval(checkSharedLogin, 4000);
-  window.addEventListener('focus', checkSharedLogin);
-} else {
-  initializeDrafts();
-  window.addEventListener('focus', async () => {
-    try {
-      const response = await fetch('/api/account-status');
-      if (!(await response.json()).authenticated) location.reload();
-      else loadProfile();
-    } catch (_) {}
-  });
-}
+initializeDrafts();
+window.addEventListener('focus', () => checkReportSessions(currentReport()));

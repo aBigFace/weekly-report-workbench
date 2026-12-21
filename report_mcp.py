@@ -20,6 +20,7 @@ from report_workbench.integrations import discover
 from report_workbench.integrations import wecom_daily
 from report_workbench.integrations import wecom_reports
 from report_workbench.integrations import wecom_session
+from report_workbench.integrations import session_checks
 from report_workbench.paths import PRIVATE, initialize_storage
 from report_workbench.core import daily_drafts
 
@@ -60,26 +61,10 @@ def login(service: str = "wecom") -> str:
 
 
 @mcp.tool()
-def login_status() -> dict:
-    """检查本地保存的会话是否可用，不返回凭证。"""
-    result = {"wecom": False, "platform": False}
-    try:
-        config = wecom_session.saved_config()
-        if config:
-            wecom_daily.read_template(config)
-            result["wecom"] = True
-    except (ValueError, KeyError, OSError, requests.RequestException):
-        pass
-    try:
-        cookie = credentials.load_cookie()
-        if cookie:
-            from report_workbench.core.daily import identity
-            identity(cookie)
-            discover.discover(cookie)
-            result["platform"] = True
-    except (ValueError, KeyError, OSError, requests.RequestException):
-        pass
-    return result
+def login_status(report_type: str = "weekly") -> dict:
+    """验证报告所需会话。daily 仅检查企微，weekly 检查企微和内管。"""
+    states = session_checks.check_report(report_type)
+    return {name: state == "valid" for name, state in states.items()}
 
 
 @mcp.tool()
@@ -106,6 +91,12 @@ def daily_log_detail(log_id: str) -> dict:
 @mcp.tool()
 def search_projects(keyword: str = "", page: int = 0) -> dict:
     """查询内管系统项目。page 从 0 开始。"""
+    states = session_checks.check_report("weekly")
+    for service, state in states.items():
+        if state in ("missing", "expired"):
+            raise ValueError(open_login(service))
+        if state == "unavailable":
+            raise ValueError(("企业微信" if service == "wecom" else "内管系统") + "连接失败，请稍后重试")
     cookie = credentials.load_cookie()
     if not cookie:
         raise ValueError(open_login("platform"))
@@ -160,6 +151,7 @@ def submit_daily(preview_token: str, confirmed: bool = False) -> dict:
     """仅在用户明确确认预览内容后调用。提交结果不确定时请先核查企微。"""
     if not confirmed:
         raise ValueError("需要用户明确确认后才能提交")
+    require_wecom()
     item = _previews.pop(preview_token, None)
     if not item or time.time() - item[0] > 300:
         raise ValueError("预览已过期或已使用，请重新预览")
