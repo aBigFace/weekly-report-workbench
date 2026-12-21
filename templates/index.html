@@ -143,27 +143,37 @@
 
 <button id="daily-submit" type="button" disabled>提交今日日报</button>
 <p id="daily-message" role="status" aria-live="polite"></p>
-<details class="schedule-panel">
-<summary>日报定时任务</summary>
-<p class="daily-note">按中国时区执行。提醒模式核对当天草稿，自动提交需明确授权。</p>
-<form id="daily-schedule-form">
-<label for="schedule-time">执行时间</label>
-<input id="schedule-time" type="time" value="18:00" required>
-<fieldset><legend>执行日期</legend><div class="schedule-days">
-{% for name in ['一','二','三','四','五','六','日'] %}
-<label><input type="checkbox" name="day" value="{{ loop.index }}"{% if loop.index <= 5 %} checked{% endif %}>周{{ name }}</label>
-{% endfor %}
-</div></fieldset>
-<label for="schedule-mode">执行方式</label>
-<select id="schedule-mode"><option value="remind">提醒核对草稿</option><option value="submit">自动提交已保存草稿</option></select>
-<label id="schedule-confirm-label" hidden><input id="schedule-confirm" type="checkbox"> 我授权按时提交当天已保存的日报</label>
-<label><input id="schedule-enabled" type="checkbox" checked> 启用任务</label>
-<div class="schedule-actions"><button type="submit">保存设置</button><button id="schedule-delete" type="button" class="secondary">删除任务</button></div>
-</form>
-<p id="schedule-status" role="status" aria-live="polite"></p>
-</details>
+<section class="schedule-panel">
+<div class="schedule-heading">
+<span class="schedule-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5v5l3.5 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<div><h3>日报定时任务</h3><span id="schedule-indicator" class="schedule-indicator">未设置</span></div>
+</div>
+<p id="schedule-summary" class="schedule-summary">设置执行时间，定时提醒或提交日报。</p>
+<button id="schedule-open" type="button" class="secondary schedule-open">设置定时任务 <span aria-hidden="true">›</span></button>
+</section>
 </aside>
 </div></section>
+<dialog id="schedule-dialog" aria-labelledby="schedule-title">
+<div class="schedule-dialog-head"><div><div class="eyebrow">日报设置</div><h2 id="schedule-title">定时任务</h2></div><button id="schedule-close" type="button" class="icon-button" aria-label="关闭定时任务设置">×</button></div>
+<p class="schedule-description">按中国时区执行，使用当天已保存的日报草稿。</p>
+<form id="daily-schedule-form">
+<div class="schedule-field"><label for="schedule-time">执行时间</label>
+<input id="schedule-time" type="time" value="18:00" required>
+</div>
+<fieldset><legend>执行日期</legend><div class="schedule-days">
+{% for name in ['一','二','三','四','五','六','日'] %}
+<label><input type="checkbox" name="day" value="{{ loop.index }}" aria-label="周{{ name }}"{% if loop.index <= 5 %} checked{% endif %}><span>{{ name }}</span></label>
+{% endfor %}
+</div></fieldset>
+<div class="schedule-field"><label for="schedule-mode">执行方式</label>
+<select id="schedule-mode"><option value="remind">提醒核对草稿</option><option value="submit">自动提交已保存草稿</option></select>
+</div>
+<label id="schedule-confirm-label" hidden><input id="schedule-confirm" type="checkbox"> 我授权按时提交当天已保存的日报</label>
+<label class="schedule-enabled"><input id="schedule-enabled" type="checkbox" checked> 启用任务</label>
+<div class="schedule-actions"><button id="schedule-delete" type="button" class="text-button" hidden>删除任务</button><button type="submit">保存设置</button></div>
+</form>
+<p id="schedule-status" role="status" aria-live="polite"></p>
+</dialog>
 </main>
 <dialog id="login-dialog" aria-labelledby="login-title">
 <div class="login-dialog-head"><div><div class="eyebrow">账户管理</div><h2 id="login-title">登录内管系统</h2></div><button id="close-login" class="icon-button" type="button" aria-label="关闭登录设置">×</button></div>

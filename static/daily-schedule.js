@@ -5,6 +5,17 @@
   const status = find('#schedule-status');
   const mode = find('#schedule-mode');
   const confirm = find('#schedule-confirm');
+  const dialog = find('#schedule-dialog');
+  const open = find('#schedule-open');
+  open.addEventListener('click', () => dialog.showModal());
+  find('#schedule-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) {
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    }
+  });
   const updateMode = () => {
     find('#schedule-confirm-label').hidden = mode.value !== 'submit';
     confirm.required = mode.value === 'submit' && find('#schedule-enabled').checked;
@@ -23,6 +34,7 @@
   }
   function show(result) {
     const s = result.schedule;
+    find('#schedule-delete').hidden = !s;
     if (s) {
       find('#schedule-time').value = s.time;
       for (const day of form.querySelectorAll('[name="day"]')) day.checked = s.days.includes(Number(day.value));
@@ -31,6 +43,15 @@
     }
     confirm.checked = false;
     updateMode();
+    const indicator = find('#schedule-indicator');
+    indicator.textContent = s ? (s.enabled ? '运行中' : '已暂停') : '未设置';
+    indicator.classList.toggle('is-active', Boolean(s && s.enabled));
+    const names = ['一','二','三','四','五','六','日'];
+    const days = s ? s.days.map(d => '周' + names[d - 1]).join('、') : '';
+    find('#schedule-summary').textContent = s
+      ? s.time + ' · ' + days + ' · ' + (s.mode === 'submit' ? '自动提交' : '提醒核对')
+      : '设置执行时间，定时提醒或提交日报。';
+    open.firstChild.textContent = s ? '管理定时任务 ' : '设置定时任务 ';
     status.textContent = (s ? (s.enabled ? '任务已启用' : '任务已暂停') : '尚未设置任务') +
       (result.last_run ? ' · 最近 ' + result.last_run.date + ' ' + result.last_run.status : '');
   }
@@ -42,11 +63,12 @@
       const result = await call({time:find('#schedule-time').value, days, mode:mode.value,
         enabled:find('#schedule-enabled').checked, confirmed:confirm.checked});
       show(result);
+      dialog.close();
     } catch (e) { status.textContent = e.message; }
   });
   find('#schedule-delete').addEventListener('click', async () => {
     if (!window.confirm('确定删除日报定时任务？')) return;
-    try { show(await call({delete:true})); }
+    try { show(await call({delete:true})); dialog.close(); }
     catch (e) { status.textContent = e.message; }
   });
 })();
