@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click in Finder, or run: bash start-mac.command
+# Double-click in Finder, or run: bash 周报工作台.command
 cd "$(dirname "$0")" || exit 1
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 

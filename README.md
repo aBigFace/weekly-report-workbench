@@ -4,8 +4,8 @@
 
 ## 快捷启动
 
-- Windows 双击 `start-windows.bat`。
-- macOS 双击 `start-mac.command`。若提示没有执行权限，在终端进入项目目录后运行 `chmod +x start-mac.command`。
+- Windows 双击 `周报工作台.bat`。
+- macOS 双击 `周报工作台.command`。若提示没有执行权限，在终端进入项目目录后运行 `chmod +x 周报工作台.command`。
 
 脚本检查 Python 3.9 及以上版本和 venv，优先复用当前可用的兼容依赖。缺少依赖时会创建对应系统的虚拟环境并安装 requirements.txt。首次安装需要联网。
 
