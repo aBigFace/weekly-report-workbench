@@ -14,6 +14,15 @@ class ReportMcpTests(unittest.TestCase):
     def tearDown(self):
         server._previews.clear()
 
+    def test_open_workbench_validates_view_and_launches(self):
+        with patch.object(server.subprocess, "Popen") as popen:
+            popen.return_value.wait.return_value = 0
+            self.assertIn("日报", server.open_workbench("daily"))
+            self.assertEqual(popen.call_args.args[0][-2:], ["--view", "daily"])
+            with self.assertRaises(ValueError):
+                server.open_workbench("other")
+            popen.assert_called_once()
+
     def test_draft_round_trip(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(server.daily_drafts, "PRIVATE", Path(folder)):
             self.assertIsNone(server.load_daily_draft()["draft"])

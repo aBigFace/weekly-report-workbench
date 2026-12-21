@@ -123,6 +123,8 @@ git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXIT
 | 请使用 MCP `weekly-report` 看一下我提交的日报 | 分页读取企微日志列表和详情 |
 | 请使用 MCP `weekly-report` 帮我找客户服务项目 | 查询内管系统项目 |
 | 请使用 MCP `weekly-report` 确认提交这份日报 | 使用已确认的预览提交，返回结果供核查 |
+| 请使用 MCP `weekly-report` 帮我打开工作台 | 打开本地周报工作台 |
+| 请使用 MCP `weekly-report` 帮我打开日报工作台 | 直接打开今天的日报页面 |
 
 首次使用时按提示在本机浏览器扫码登录企业微信。查询项目或提交周报时登录内管系统。MCP 和网页共用本机登录会话，登录一次即可在两端使用。会话过期或主动退出后需要重新登录。
 

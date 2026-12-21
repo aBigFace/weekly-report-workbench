@@ -111,6 +111,8 @@
       else load();
     }
   };
+  const initialView = new URLSearchParams(location.search).get('view');
+  if (initialView === 'daily') find('[data-view="daily"]').click();
   window.addEventListener('wecom-logged-out', () => {
     loaded = false;
     recipients.replaceChildren();

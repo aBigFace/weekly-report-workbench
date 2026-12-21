@@ -37,6 +37,8 @@ python3 setup_mcp.py --rollback
 
 ## 使用
 
+说“请使用 MCP `weekly-report` 帮我打开日报工作台”或“请使用 MCP `weekly-report` 帮我打开周报工作台”。也可调用 `open_workbench`，传入 `view="daily"` 或 `view="weekly"`。
+
 直接说“请使用 MCP `weekly-report` 帮我写今天的日报”。先读取 `daily_template` 获取题目和汇报对象，结合你提供的工作内容或已提交日志撰写。使用 `save_daily_draft` 保存本机草稿，`load_daily_draft` 读取。使用 `preview_daily` 校验并展示内容。用户确认后才调用 `submit_daily`。
 
 未登录时，调用相关工具会打开本机浏览器登录页。企微显示扫码二维码，内管系统显示账号密码表单。完成登录后重新调用工具。也可直接调用 `login`，参数为 `wecom` 或 `platform`。

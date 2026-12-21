@@ -41,6 +41,25 @@ def open_login(kind):
     return f"请在本机浏览器完成{name}登录，然后重新调用此工具。"
 
 
+@mcp.tool()
+def open_workbench(view: str = "weekly") -> str:
+    """打开本地网页工作台。view 为 daily（日报）或 weekly（周报）。"""
+    if view not in ("daily", "weekly"):
+        raise ValueError("view 仅支持 daily 或 weekly")
+    launcher = ROOT / "launch.py"
+    process = subprocess.Popen(
+        [sys.executable, str(launcher), "--view", view], cwd=ROOT,
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        start_new_session=(os.name != "nt"))
+    try:
+        code = process.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        code = None
+    if code not in (None, 0):
+        raise ValueError("工作台启动失败，请在项目目录运行 python launch.py 查看错误")
+    return "已请求打开本地" + ("日报" if view == "daily" else "周报") + "工作台。"
+
+
 def require_wecom():
     config = wecom_session.saved_config()
     if not config:

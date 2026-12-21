@@ -1,5 +1,6 @@
 """Cross-platform bootstrap for the local weekly report application."""
 import hashlib
+import argparse
 import importlib.metadata
 import os
 from pathlib import Path
@@ -81,12 +82,15 @@ def port_available(port):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--view", choices=["weekly", "daily"], default="weekly")
+    args = parser.parse_args()
     check_python()
     os.chdir(ROOT)
     port = int(os.environ.get("PORT", "8765"))
     if not 1 <= port <= 65535:
         raise RuntimeError("PORT 必须是 1 至 65535 的端口号。")
-    url = f"http://127.0.0.1:{port}/"
+    url = f"http://127.0.0.1:{port}/?view={args.view}"
     if not port_available(port):
         if is_our_server(port):
             print(f"周报服务已运行，正在打开 {url}", flush=True)
