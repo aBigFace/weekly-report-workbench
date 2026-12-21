@@ -8,3 +8,5 @@ private/
 .venv-windows/
 
 .DS_Store
+
+.venv-mcp/

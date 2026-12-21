@@ -2,6 +2,28 @@
 
 周报通过原系统的「项目日报」工作流生成。核对详情见 [核对记录](核对记录.md)。
 
+## 一条命令安装 MCP
+
+仓库目前为私有仓库。使用者需要先获得 GitHub 仓库访问权限，并登录 GitHub CLI（`gh auth login`）。本机需安装 Git、GitHub CLI、Python 3.10+ 和目标客户端。企微扫码还需 Google Chrome。
+
+macOS / Linux，运行后自动安装依赖并注册到 Codex。
+
+```bash
+gh repo clone aBigFace/weekly-report-workbench && cd weekly-report-workbench && python3 setup_mcp.py --client codex --install
+```
+
+Windows PowerShell
+
+```powershell
+gh repo clone aBigFace/weekly-report-workbench; if ($LASTEXITCODE -eq 0) { Set-Location weekly-report-workbench; py -3 setup_mcp.py --client codex --install }
+```
+
+其他客户端可将 `codex` 改为 `claude`、`cursor` 或 `vscode`。安装器会合并客户端配置，已有 JSON 配置会先备份。Codex 已存在同名服务时保留原配置。安装后重新加载客户端，直接说“帮我写今天的日报”。
+
+首次使用按提示在本机浏览器登录企业微信或内管系统。账号凭证和草稿保存在本机私有目录。已克隆的项目更新时运行 `git pull`，需要更新依赖时重新执行安装器。
+
+详细说明见 [MCP 使用说明](MCP使用说明.md)。
+
 ## 快捷启动
 
 - Windows 双击 `周报工作台.bat`。
