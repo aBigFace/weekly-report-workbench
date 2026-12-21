@@ -113,6 +113,8 @@ git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXIT
 
 安装器会保留其他 MCP 服务，修改现有 JSON 配置前会创建备份。更多细节见 [MCP 安装指南](docs/mcp.md)。
 
+首次安装默认启用 MCP 后台更新。新版本准备完成后，在下次启动 MCP 时生效。已有安装的启用、暂停和回退命令见 [自动更新](docs/mcp.md#自动更新)。
+
 ## 使用方式
 
 | 在工具里这样说 | 工作台提供的能力 |

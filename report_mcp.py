@@ -9,6 +9,10 @@ import time
 from datetime import datetime, timedelta, timezone
 import tempfile
 
+if __name__ == "__main__":
+    from report_workbench.updater import bootstrap
+    bootstrap()
+
 from mcp.server.fastmcp import FastMCP
 import requests
 from report_workbench.integrations import credentials

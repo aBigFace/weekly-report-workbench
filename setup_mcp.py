@@ -72,9 +72,26 @@ def main():
     parser.add_argument("--client", choices=["codex", "claude", "cursor", "vscode"], default="codex")
     parser.add_argument("--config-only", action="store_true")
     parser.add_argument("--install", action="store_true", help="写入所选客户端的本机配置")
+    updates = parser.add_mutually_exclusive_group()
+    updates.add_argument("--enable-auto-update", action="store_true", help="启用后台自动更新")
+    updates.add_argument("--disable-auto-update", action="store_true", help="暂停后台自动更新")
+    updates.add_argument("--rollback", action="store_true", help="回退上一版本并暂停更新")
     args = parser.parse_args()
     if sys.version_info < (3, 10):
         raise SystemExit("MCP 需要 Python 3.10 或更新版本。")
+    from report_workbench import updater
+    if args.rollback:
+        updater.rollback()
+        print("已回退并暂停自动更新，请重启 MCP 客户端。", file=sys.stderr)
+        return
+    if args.enable_auto_update or args.disable_auto_update:
+        updater.set_enabled(args.enable_auto_update)
+        print("自动更新已" + ("启用" if args.enable_auto_update else "暂停"), file=sys.stderr)
+        if not args.install:
+            return
+    elif args.install and not updater.SETTINGS.exists():
+        updater.set_enabled(True)
+        print("已启用 MCP 后台自动更新，可用 --disable-auto-update 暂停。", file=sys.stderr)
     env = ROOT / ".venv-mcp"
     python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not args.config_only:
