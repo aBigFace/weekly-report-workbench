@@ -19,7 +19,7 @@
 
 # 报告工作台
 
-在 Codex 等工具里说一句「帮我写今天的日报」，即可读取企业微信日志、整理草稿并预览。也可以打开本地工作台，按项目和日期填写周报。
+在 Codex 等工具里说一句「请使用 MCP `weekly-report` 帮我写今天的日报」，即可读取企业微信日志、整理草稿并预览。也可以打开本地工作台，按项目和日期填写周报。
 
 ## 快速安装
 
@@ -44,7 +44,7 @@ git clone https://github.com/aBigFace/weekly-report-workbench.git && cd weekly-r
 git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXITCODE -eq 0) { cd weekly-report-workbench; py -3 setup_mcp.py --client codex --install }
 ```
 
-重新启动 Codex 或新建会话。 然后说「帮我写今天的日报」。
+重新启动 Codex 或新建会话。然后说「请使用 MCP `weekly-report` 帮我写今天的日报」。
 
 </details>
 
@@ -65,7 +65,7 @@ git clone https://github.com/aBigFace/weekly-report-workbench.git && cd weekly-r
 git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXITCODE -eq 0) { cd weekly-report-workbench; py -3 setup_mcp.py --client claude --install }
 ```
 
-完全退出并重新打开 Claude Desktop。 然后说「帮我写今天的日报」。
+完全退出并重新打开 Claude Desktop。然后说「请使用 MCP `weekly-report` 帮我写今天的日报」。
 
 </details>
 
@@ -86,7 +86,7 @@ git clone https://github.com/aBigFace/weekly-report-workbench.git && cd weekly-r
 git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXITCODE -eq 0) { cd weekly-report-workbench; py -3 setup_mcp.py --client cursor --install }
 ```
 
-重新加载 Cursor，在 MCP 设置中查看 weekly-report。 然后说「帮我写今天的日报」。
+重新加载 Cursor，在 MCP 设置中查看 weekly-report。然后说「请使用 MCP `weekly-report` 帮我写今天的日报」。
 
 </details>
 
@@ -107,7 +107,7 @@ git clone https://github.com/aBigFace/weekly-report-workbench.git && cd weekly-r
 git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXITCODE -eq 0) { cd weekly-report-workbench; py -3 setup_mcp.py --client vscode --install }
 ```
 
-重新加载 VS Code，在 MCP 服务列表中启动 weekly-report。 然后说「帮我写今天的日报」。
+重新加载 VS Code，在 MCP 服务列表中启动 weekly-report。然后说「请使用 MCP `weekly-report` 帮我写今天的日报」。
 
 </details>
 
@@ -119,10 +119,10 @@ git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXIT
 
 | 在工具里这样说 | 工作台提供的能力 |
 | --- | --- |
-| 帮我写今天的日报 | 读取日报模板，整理工作内容，保存草稿并预览 |
-| 看一下我提交的日报 | 分页读取企微日志列表和详情 |
-| 帮我找客户服务项目 | 查询内管系统项目 |
-| 确认提交这份日报 | 使用已确认的预览提交，返回结果供核查 |
+| 请使用 MCP `weekly-report` 帮我写今天的日报 | 读取日报模板，整理工作内容，保存草稿并预览 |
+| 请使用 MCP `weekly-report` 看一下我提交的日报 | 分页读取企微日志列表和详情 |
+| 请使用 MCP `weekly-report` 帮我找客户服务项目 | 查询内管系统项目 |
+| 请使用 MCP `weekly-report` 确认提交这份日报 | 使用已确认的预览提交，返回结果供核查 |
 
 首次使用时按提示在本机浏览器扫码登录企业微信。查询项目或提交周报时登录内管系统。MCP 和网页共用本机登录会话，登录一次即可在两端使用。会话过期或主动退出后需要重新登录。
 
