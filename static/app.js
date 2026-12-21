@@ -1,5 +1,15 @@
 const $ = s => document.querySelector(s);
 const csrf = $('meta[name="csrf"]').content;
+const layoutObserver = new ResizeObserver(() => {
+  for (const [selector, property] of [['.topbar','--header-height'], ['.work-timeline','--timeline-height']]) {
+    const height = $(selector)?.getBoundingClientRect().height;
+    if (height) document.documentElement.style.setProperty(property, height + 'px');
+  }
+});
+for (const selector of ['.topbar', '.work-timeline']) {
+  const element = $(selector);
+  if (element) layoutObserver.observe(element);
+}
 const weekdays = ['周一','周二','周三','周四','周五'];
 let selectedProject = null;
 let projectTargetRow = null;

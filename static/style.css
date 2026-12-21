@@ -581,6 +581,20 @@ body.auth-locked {
   top: 0;
   z-index: 20;
 }
+.work-timeline {
+  position: sticky;
+  top: calc(var(--header-height, 72px) + 8px);
+  z-index: 10;
+  box-shadow: 0 3px 12px #20352b0a;
+}
+.work-timeline .timeline-days {
+  display: flex;
+  overflow-x: auto;
+  padding: 3px 3px 5px;
+  scrollbar-width: thin;
+  scrollbar-color: #a8beb2 transparent;
+}
+.work-timeline .timeline-day { flex: 1 0 86px; }
 @media (min-width: 701px) {
   .editor-layout > .sidebar {
     position: sticky;
@@ -595,7 +609,22 @@ body.auth-locked {
     margin: -2px;
   }
 }
-.row { scroll-margin-top: 90px; }
+.row { scroll-margin-top: calc(var(--header-height, 72px) + var(--timeline-height, 160px) + 24px); }
+
+@media (max-width: 700px) {
+  .work-timeline { padding: 8px 10px; margin: 10px 0; }
+  .timeline-heading { margin-bottom: 4px; font-size: 13px; }
+  .timeline-days {
+    display: flex;
+    overflow-x: auto;
+    padding: 3px 3px 5px;
+    scrollbar-width: thin;
+  }
+  .work-timeline .timeline-day { flex: 1 0 66px; min-height: 74px; padding: 4px; gap: 1px; }
+  .timeline-day strong { font-size: 15px; }
+  .timeline-day .timeline-week, .timeline-day .timeline-length { font-size: 10px; }
+  .timeline-day .timeline-state { padding: 1px 5px; font-size: 10px; }
+}
 
 /* Shared account menu appearance */
 .wecom-account > summary, .account-menu > summary {
