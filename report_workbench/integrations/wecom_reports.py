@@ -1,4 +1,5 @@
 """Read the captured WeCom journal-detail endpoint using a supplied session."""
+from report_workbench.paths import PRIVATE
 import json
 import os
 import tempfile
@@ -12,7 +13,7 @@ import sys
 
 import requests
 
-ROOT = Path(__file__).resolve().parent / "private"
+ROOT = PRIVATE
 FILE = ROOT / "wecom-session.json"
 ENDPOINT = "https://doc.weixin.qq.com/formcol/answer_page"
 LIST_ENDPOINT = "https://doc.weixin.qq.com/wework/journal/get_journal_list"

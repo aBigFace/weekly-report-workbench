@@ -1,11 +1,12 @@
 """Private local storage for the WeCom protocol session."""
+from report_workbench.paths import PRIVATE
 import json
 import os
 from pathlib import Path
 import tempfile
 from urllib.parse import urlencode
 
-ROOT = Path(__file__).resolve().parent / "private" / "wecom-bridge"
+ROOT = PRIVATE / "wecom-bridge"
 SESSION = ROOT / "session.json"
 # Existing template identifiers retain compatibility with the saved session.
 FORM = "AKkAQwcBABIAH0AOwboABM9XWPZD1ySej_base"
@@ -28,7 +29,7 @@ def config_from_cookie(cookie):
                 if part.startswith("wedoc_sid=")), "")
     if not sid:
         return {}
-    from wecom_reports import ENDPOINT
+    from report_workbench.integrations.wecom_reports import ENDPOINT
     query = urlencode({"f": "json", "flow_journaluuids": "placeholder", "form_id": FORM,
                        "sid": sid, "type": "11", "wedoc_xsrf": "1"})
     return {"cookie": cookie, "urls": [ENDPOINT + "?" + query], "template_id": TEMPLATE}
@@ -42,6 +43,6 @@ def saved_config():
 
 
 def clear_session():
-    from wecom_reports import FILE
+    from report_workbench.integrations.wecom_reports import FILE
     SESSION.unlink(missing_ok=True)
     FILE.unlink(missing_ok=True)

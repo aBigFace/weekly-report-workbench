@@ -4,8 +4,8 @@ import time
 from urllib.parse import urlsplit
 
 import requests
-import wecom_daily
-import wecom_session
+from report_workbench.integrations import wecom_daily
+from report_workbench.integrations import wecom_session
 
 LOGIN_URL = "https://doc.weixin.qq.com/journal/create?docid=c2_AKkAQwcBABIAH0AOwboABMCNhiSs2Japj_fork"
 _lock = threading.Lock()

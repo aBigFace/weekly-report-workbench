@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from wecom_daily import build_fields
+from report_workbench.integrations.wecom_daily import build_fields
 
 
 class WecomDailyTest(unittest.TestCase):

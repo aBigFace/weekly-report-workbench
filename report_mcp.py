@@ -11,11 +11,11 @@ import tempfile
 
 from mcp.server.fastmcp import FastMCP
 import requests
-import credentials
-import discover
-import wecom_daily
-import wecom_reports
-import wecom_session
+from report_workbench.integrations import credentials
+from report_workbench.integrations import discover
+from report_workbench.integrations import wecom_daily
+from report_workbench.integrations import wecom_reports
+from report_workbench.integrations import wecom_session
 
 mcp = FastMCP("weekly-report-workbench")
 ROOT = Path(__file__).resolve().parent
@@ -67,7 +67,7 @@ def login_status() -> dict:
     try:
         cookie = credentials.load_cookie()
         if cookie:
-            from daily import identity
+            from report_workbench.core.daily import identity
             identity(cookie)
             discover.discover(cookie)
             result["platform"] = True

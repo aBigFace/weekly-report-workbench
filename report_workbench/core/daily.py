@@ -6,7 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from urllib.parse import unquote
 
-from weekly import FLOW, FORM, CHILD, iso_week_dates
+from report_workbench.core.weekly import FLOW, FORM, CHILD, iso_week_dates
 
 MAIN = ("AgencyID", "DepartmentID", "填报日期", "填报人", "年份", "周", "项目经理GUID")
 ROW = ("项目编码", "项目经理", "四级节点", "五级节点", "六级节点", "七级节点",

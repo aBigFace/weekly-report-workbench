@@ -1,5 +1,5 @@
 import unittest
-from user_profile import ProfileParser
+from report_workbench.integrations.user_profile import ProfileParser
 
 
 class ProfileTest(unittest.TestCase):

@@ -1,11 +1,12 @@
 """Local credential storage, separate from report drafts."""
+from report_workbench.paths import PRIVATE
 import json
 import os
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent / "private"
-FILE = ROOT / "credentials.json"
+ROOT = PRIVATE
+FILE = ROOT / "report_workbench.integrations.credentials.json"
 
 
 def load_cookie():

@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import MagicMock, patch
 
-import protocol_login
+from report_workbench.integrations import protocol_login
 
 
 class ProtocolLoginTest(unittest.TestCase):
@@ -13,7 +13,7 @@ class ProtocolLoginTest(unittest.TestCase):
         cookies = [MagicMock(name="cookie") for _ in range(2)]
         for c, name, value in zip(cookies, ("ASP.NET_SessionId", "UserInfo"), ("session", info)):
             c.name, c.value, c.domain = name, value, "bee.ai-paas.com"
-        with patch("protocol_login.requests.Session") as factory:
+        with patch("report_workbench.integrations.protocol_login.requests.Session") as factory:
             session = factory.return_value.__enter__.return_value
             session.cookies = cookies
             session.post.return_value.status_code = 200
@@ -23,7 +23,7 @@ class ProtocolLoginTest(unittest.TestCase):
             self.assertEqual(session.post.call_args.kwargs["data"]["SubSystemCode"], "System-CRM")
 
     def test_rejected(self):
-        with patch("protocol_login.requests.Session") as factory:
+        with patch("report_workbench.integrations.protocol_login.requests.Session") as factory:
             session = factory.return_value.__enter__.return_value
             session.post.return_value.status_code = 200
             session.post.return_value.json.return_value = {"IsSuccess": False}

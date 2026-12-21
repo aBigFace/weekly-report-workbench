@@ -2,8 +2,8 @@ import base64
 import json
 import unittest
 
-from daily import build_daily
-from weekly import FLOW, FORM, CHILD
+from report_workbench.core.daily import build_daily
+from report_workbench.core.weekly import FLOW, FORM, CHILD
 
 
 class DailyTest(unittest.TestCase):

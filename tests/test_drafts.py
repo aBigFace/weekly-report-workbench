@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import draft_store
+from report_workbench.core import draft_store
 
 
 class DraftStoreTest(unittest.TestCase):

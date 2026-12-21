@@ -8,19 +8,19 @@ import requests
 
 from flask import Flask, Response, jsonify, render_template, request
 
-from weekly import iso_week_dates
-from discover import project_list, discover
-from daily import build_daily
-from draft_store import load_state, update_state, clear_state
-from credentials import load_cookie, save_cookie
-from protocol_login import login as protocol_login
-from user_profile import get_profile, get_avatar
-import wecom_reports
-import wecom_daily
-import platform_http
-import wecom_session
-import wecom_qr
-from weekly import FLOW, FORM, CHILD
+from report_workbench.core.weekly import iso_week_dates
+from report_workbench.integrations.discover import project_list, discover
+from report_workbench.core.daily import build_daily
+from report_workbench.core.draft_store import load_state, update_state, clear_state
+from report_workbench.integrations.credentials import load_cookie, save_cookie
+from report_workbench.integrations.protocol_login import login as protocol_login
+from report_workbench.integrations.user_profile import get_profile, get_avatar
+from report_workbench.integrations import wecom_reports
+from report_workbench.integrations import wecom_daily
+from report_workbench.integrations import platform_http
+from report_workbench.integrations import wecom_session
+from report_workbench.integrations import wecom_qr
+from report_workbench.core.weekly import FLOW, FORM, CHILD
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024

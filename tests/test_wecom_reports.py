@@ -2,8 +2,8 @@ import unittest
 from datetime import date
 from unittest.mock import patch, Mock
 from urllib.parse import parse_qs, urlsplit
-import wecom_reports
-from wecom_reports import normalize_url, parse_response, plain_text
+from report_workbench.integrations import wecom_reports
+from report_workbench.integrations.wecom_reports import normalize_url, parse_response, plain_text
 
 
 class WeComReportsTest(unittest.TestCase):
@@ -43,8 +43,8 @@ class WeComReportsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_response({"head": {"ret": 0}, "body": {"has_login": False}})
 
-    @patch("wecom_reports.requests.post")
-    @patch("wecom_reports.load_config")
+    @patch("report_workbench.integrations.wecom_reports.requests.post")
+    @patch("report_workbench.integrations.wecom_reports.load_config")
     def test_week_list_pagination_and_details(self, config, post):
         config.return_value = {"cookie": "wedoc_sid=test", "template_id": "journal_test",
             "urls": ["https://doc.weixin.qq.com/formcol/answer_page?f=json&flow_journaluuids=old"

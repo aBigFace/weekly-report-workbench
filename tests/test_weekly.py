@@ -1,6 +1,6 @@
 import json
 import unittest
-from weekly import build_payload, iso_week_dates, FLOW, FORM, CHILD
+from report_workbench.core.weekly import build_payload, iso_week_dates, FLOW, FORM, CHILD
 
 
 def sample():

@@ -5,9 +5,9 @@ from html import unescape
 from html.parser import HTMLParser
 
 import requests
-import platform_http
+from report_workbench.integrations import platform_http
 
-from weekly import FLOW, FORM, CHILD
+from report_workbench.core.weekly import FLOW, FORM, CHILD
 
 BASE = "https://bee.ai-paas.com/SystemFrameWorkV3"
 CENTER = "CRM.CustomizedWCFUI.ServiceFactory.WorkFlow.WorkFlowCenter.LoadDataGrid"

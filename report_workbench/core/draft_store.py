@@ -1,11 +1,12 @@
 """Atomic local JSON storage for weekly drafts. No login credentials are stored."""
+from report_workbench.paths import PRIVATE
 import json
 import re
 import tempfile
 import threading
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent / "private"
+ROOT = PRIVATE
 FILE = ROOT / "weekly-drafts.json"
 LOCK = threading.Lock()
 WEEK = re.compile(r"^\d{4}-W\d{2}$")

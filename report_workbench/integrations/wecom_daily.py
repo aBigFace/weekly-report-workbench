@@ -7,8 +7,8 @@ import subprocess
 import sys
 
 import requests
-import wecom_session as bridge
-import wecom_reports as reports
+from report_workbench.integrations import wecom_session as bridge
+from report_workbench.integrations import wecom_reports as reports
 
 HOST = "https://doc.weixin.qq.com"
 COMBINE = HOST + "/journal/get_template_combine_info"

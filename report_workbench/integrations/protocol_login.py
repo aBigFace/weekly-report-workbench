@@ -1,4 +1,5 @@
 """Sign in through the site's observed AJAX login endpoint."""
+from report_workbench.paths import PRIVATE
 import time
 import os
 from pathlib import Path
@@ -8,7 +9,7 @@ import tempfile
 from urllib.parse import urlencode
 import requests
 
-from daily import identity
+from report_workbench.core.daily import identity
 
 BASE = "https://bee.ai-paas.com/SystemFrameWorkV3"
 PAGE = BASE + "/Service.8b4d068a-ff2b-4261-8809-2e64fa68d33e.aspx"
@@ -17,7 +18,7 @@ LOGIN = BASE + "/Ajax/User/Login.aspx"
 
 def system_login(username, password):
     """Use macOS system TLS trust when Python cannot validate the site's chain."""
-    private = Path(__file__).resolve().parent / "private"
+    private = PRIVATE
     private.mkdir(mode=0o700, exist_ok=True)
     def quote(value):
         return '"' + str(value).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r") + '"'

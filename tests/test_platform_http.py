@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-import platform_http
+from report_workbench.integrations import platform_http
 
 
 class PlatformHttpTest(unittest.TestCase):
@@ -8,8 +8,8 @@ class PlatformHttpTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             platform_http.request("POST", "https://example.com/", data={"x": "1"})
 
-    @patch("platform_http.sys.platform", "darwin")
-    @patch("platform_http.subprocess.run")
+    @patch("report_workbench.integrations.platform_http.sys.platform", "darwin")
+    @patch("report_workbench.integrations.platform_http.subprocess.run")
     def test_system_transport_encodes_form_once(self, run):
         from subprocess import CompletedProcess
         run.return_value = CompletedProcess([], 0, b'{"ok":true}\n__PLATFORM_STATUS__200')
