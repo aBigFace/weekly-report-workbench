@@ -22,18 +22,18 @@
 
 ## 快速安装
 
-仓库为私有。请先获得仓库访问权限，并通过 `gh auth login` 登录 GitHub CLI。需要 Git、GitHub CLI、Python 3.10+ 和目标客户端。企微扫码需要 Google Chrome。
+仓库公开，可直接克隆。需要 Git、Python 3.10+ 和目标客户端。企微扫码需要 Google Chrome。
 
 **macOS / Linux · Codex**
 
 ```bash
-gh repo clone aBigFace/weekly-report-workbench && cd weekly-report-workbench && python3 setup_mcp.py --client codex --install
+git clone https://github.com/aBigFace/weekly-report-workbench.git && cd weekly-report-workbench && python3 setup_mcp.py --client codex --install
 ```
 
 **Windows · PowerShell**
 
 ```powershell
-gh repo clone aBigFace/weekly-report-workbench; if ($LASTEXITCODE -eq 0) { cd weekly-report-workbench; py -3 setup_mcp.py --client codex --install }
+git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXITCODE -eq 0) { cd weekly-report-workbench; py -3 setup_mcp.py --client codex --install }
 ```
 
 安装器创建虚拟环境、安装依赖并注册 MCP。将 `codex` 换成 `claude`、`cursor` 或 `vscode` 可配置其他客户端。重新加载客户端后即可使用。已有同名 Codex 服务会保留原配置，详情见 [MCP 安装指南](docs/mcp.md)。
