@@ -15,7 +15,7 @@ class ReportMcpTests(unittest.TestCase):
         server._previews.clear()
 
     def test_draft_round_trip(self):
-        with tempfile.TemporaryDirectory() as folder, patch.object(server, "ROOT", Path(folder)):
+        with tempfile.TemporaryDirectory() as folder, patch.object(server.daily_drafts, "PRIVATE", Path(folder)):
             self.assertIsNone(server.load_daily_draft()["draft"])
             server.save_daily_draft({"1": "今日工作"}, ["recipient"])
             self.assertEqual(server.load_daily_draft()["draft"]["answers"]["1"], "今日工作")
