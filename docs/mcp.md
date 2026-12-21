@@ -37,6 +37,8 @@ python3 setup_mcp.py --rollback
 
 ## 使用
 
+按日报撰写、周报生成、日报查询、项目查询和工作台登录分类的可复制指令见 [README 使用方式](../README.md#使用方式)。每条指令均指定 MCP `weekly-report`。周报生成只保存草稿，日报提交需明确确认预览。
+
 说“请使用 MCP `weekly-report` 帮我打开日报工作台”或“请使用 MCP `weekly-report` 帮我打开周报工作台”。也可调用 `open_workbench`，传入 `view="daily"` 或 `view="weekly"`。
 
 说“请使用 MCP `weekly-report` 根据企微日报生成本周周报”。工具 `generate_weekly_draft` 默认读取中国时区本周周一至周五的已提交日报，也可传入 ISO 周次，如 `2026-W51`。已有工作内容、项目选择和手动跳过的日期会保留。生成结果保存为共享周报草稿，网页打开后可核对并选择项目。日报内容按日期合并原文，提交前可自行润色。工具不会正式提交周报。
