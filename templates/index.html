@@ -3,15 +3,31 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="{{ csrf }}">
-<title>快速填写周报</title>
+<title>报告工作台</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+<script defer src="{{ url_for('static', filename='report-nav.js') }}"></script>
 </head>
 <body class="{% if not has_cookie %}auth-locked{% endif %}">
 <header class="topbar">
 <div class="top-inner">
 <div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3.75h8l4 4V20H5V3.75h2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 4v4.5H19M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
-<div><strong>周报工作台</strong><span>项目管理</span></div></div>
+<div><strong>报告工作台</strong><span>项目管理</span></div></div>
+<nav class="report-nav" aria-label="报告类型">
+<button type="button" data-view="weekly" aria-current="page">周报</button>
+<button type="button" data-view="daily">日报</button>
+</nav>
+<div class="header-accounts">
+<details class="wecom-account" id="wecom-account">
+<summary><span class="wecom-header-icon" aria-hidden="true"><img id="wecom-header-avatar" alt="" hidden><span>企</span></span><span class="wecom-header-text"><strong id="wecom-header-name">企业微信</strong><small id="wecom-header-status">未登录</small></span><span class="menu-chevron" aria-hidden="true">⌄</span></summary>
+<div class="wecom-popover">
+<div id="wecom-profile" class="wecom-profile" hidden>
+<span class="wecom-profile-avatar"><img id="wecom-profile-image" alt="企微头像" hidden><span id="wecom-profile-initial">企</span></span>
+<span><small>企业微信 · 已登录</small><strong id="wecom-profile-name"></strong><span id="wecom-profile-company"></span></span>
+</div>
+<button id="wecom-open" class="menu-item" type="button">扫码登录</button>
+<button id="wecom-logout" class="menu-item danger" type="button" hidden>退出登录</button>
+</div></details>
 <details class="account-menu" id="account-menu">
 <summary>
 <span id="account-label" class="account-fallback">账号</span>
@@ -25,25 +41,34 @@
 <div class="account-state" id="status">{{ '已登录' if has_cookie else '未登录' }}</div>
 <div class="account-extra"><span id="profile-status"></span><span id="profile-gender"></span></div>
 <button id="refresh-profile" class="menu-item" type="button">刷新资料</button>
-<button id="manage-login" class="menu-item" type="button">登录设置</button>
-<button id="logout" class="menu-item" type="button" {% if not has_cookie %}hidden{% endif %}>退出登录</button>
-<div class="menu-divider"></div>
-<button id="clear-all" class="menu-item danger" type="button">清除所有本地草稿</button>
+<button id="manage-login" class="menu-item" type="button">内管系统账号登录</button>
+<button id="logout" class="menu-item danger" type="button" {% if not has_cookie %}hidden{% endif %}>退出登录</button>
+
 </div></details>
+</div>
 </div>
 </header>
 <main>
+<div id="weekly-view">
 <div class="page-intro"><div class="eyebrow">项目管理 / 周报</div><h1>填写周报</h1><p>选择项目，记录每天的工作进展。</p></div>
 <div class="editor-layout">
 <section class="workspace">
 <div class="records-heading"><div><h2>每日工作记录</h2><p id="range"></p></div><button id="add" class="secondary">＋ 添加明细</button></div>
-<details class="wecom-panel"><summary>企业微信日报导入</summary>
-<p>按所选周读取企业微信「我提交的」日报，填入对应日期。已有内容会保留。</p>
-<button id="wecom-open" class="secondary" type="button">打开 Chrome 登录企微</button>
-<button id="wecom-import" class="secondary" type="button">读取并填充本周</button>
-<span id="wecom-status" role="status"></span>
-
-</details>
+<section class="wecom-panel" aria-labelledby="wecom-panel-title">
+<div class="wecom-panel-main">
+<div class="wecom-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M14.5 8.5H20v12H7V8.5h4M11 4h4l3 3v3h-7V4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 14h7m-7 3h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+<div class="wecom-panel-copy"><h3 id="wecom-panel-title">企业微信日报</h3><p>读取所选周的已提交日报，自动填入空白日期</p></div>
+</div>
+<div class="wecom-panel-actions">
+<button id="wecom-import" type="button">读取并填充本周</button>
+<button id="wecom-view-logs" class="secondary" type="button">查看日志</button>
+</div>
+<div class="wecom-panel-feedback"><span class="wecom-status-dot" aria-hidden="true"></span><span id="wecom-status" role="status"></span></div>
+</section>
+<section class="work-timeline" aria-label="工作日期时间轴">
+<div class="timeline-heading"><strong>日期时间轴</strong><span id="timeline-count" aria-live="polite"></span></div>
+<div id="timeline-days" class="timeline-days"></div>
+</section>
 <datalist id="projects"></datalist>
 <div id="rows"></div>
 <div class="bar bottom-tools">
@@ -56,16 +81,25 @@
 <label class="week-control">选择周次<input type="week" id="week"></label>
 <div class="global-project"><div><strong>默认项目</strong><p id="selected-project">尚未选择</p></div><button id="choose-project" class="secondary">选择项目</button></div>
 <details id="project-settings"><summary>项目业务字段</summary>
-<p>选择项目后自动带入可用字段。缺失的工时单价和工时成本按抓包示例预填为 0，请按实际情况修改。字段保存于后端草稿。</p>
+<p>选择项目后自动带入业务字段，当前仅供查看。缺失的工时单价和工时成本按示例显示为 0。</p>
 <div id="business-fields" class="fields"></div></details>
 </section>
 <footer><h2>提交周报</h2><p class="warning">提交时自动检查流程和字段，通过后发送至正式平台。</p>
-<div class="actions"><button id="submit">提交周报 <span aria-hidden="true">→</span></button></div>
+<div class="actions report-actions"><button id="preview-report" class="secondary" type="button">预览周报</button><button id="submit">提交周报 <span aria-hidden="true">→</span></button></div>
 <pre id="message" role="status" aria-live="polite"></pre>
 <details id="payload-preview" hidden><summary>查看待提交主表与明细字段</summary><pre id="payload-fields"></pre></details></footer>
 
 </aside>
 </div>
+<dialog id="report-preview" class="report-preview" aria-labelledby="preview-title">
+<div class="preview-heading">
+  <div><div class="eyebrow">周报预览</div><h2 id="preview-title">本周工作汇总</h2><p id="preview-range"></p></div>
+  <button id="close-preview" class="icon-button" type="button" aria-label="关闭预览">×</button>
+</div>
+<div id="preview-stats" class="preview-stats"></div>
+<div id="preview-days" class="preview-days"></div>
+<div class="preview-footer"><span>仅预览，尚未提交</span><button id="edit-preview" class="secondary" type="button">返回编辑</button></div>
+</dialog>
 <dialog id="project-dialog" aria-labelledby="project-dialog-title">
 <div class="picker-header"><div><h2 id="project-dialog-title">选择项目</h2><p>搜索并选择一条项目记录</p></div><button id="close-project" class="icon-button" aria-label="关闭项目选择">×</button></div>
 <div class="picker-search"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="project-search" aria-label="搜索项目名称或编码" placeholder="搜索项目名称或编码"></div><button id="search-project">查询</button></div>
@@ -73,32 +107,61 @@
 <div id="project-results" aria-label="项目列表"></div>
 <div class="picker-footer"><span id="project-page"></span><div class="picker-pages"><button id="prev-project" class="secondary">上一页</button><button id="next-project" class="secondary">下一页</button></div></div>
 </dialog>
+</div>
+<dialog id="wecom-logs-dialog" aria-labelledby="wecom-logs-title">
+<div class="login-dialog-head"><div><div class="eyebrow">企业微信 / 我提交的</div><h2 id="wecom-logs-title">已提交日志</h2></div>
+<button id="wecom-logs-close" class="icon-button" type="button" aria-label="关闭">×</button></div>
+<p id="wecom-logs-status" role="status" aria-live="polite"></p>
+<section id="wecom-results" class="wecom-results" aria-label="企微日报列表">
+<div id="wecom-result-list"></div>
+<div class="wecom-pagination"><button id="wecom-prev" class="secondary" type="button">上一页</button>
+<span id="wecom-page" aria-live="polite"></span>
+<button id="wecom-next" class="secondary" type="button">下一页</button></div>
+</section>
+<button id="wecom-logs-retry" class="secondary" type="button" hidden>重新读取</button>
+</dialog>
+<dialog id="wecom-login-dialog" aria-labelledby="wecom-login-title">
+<div class="login-dialog-head"><div><div class="eyebrow">企业微信</div><h2 id="wecom-login-title">登录企业微信</h2></div>
+<button id="wecom-login-close" class="icon-button" type="button" aria-label="关闭">×</button></div>
+<p class="login-description">请打开手机企业微信，扫描下方二维码登录。登录后会话保存在本机。</p>
+<div class="wecom-qr-box"><img id="wecom-qr-image" alt="企业微信登录二维码" hidden><span id="wecom-qr-placeholder">正在加载二维码…</span></div>
+<p id="wecom-login-message" role="status" aria-live="polite"></p>
+<button id="wecom-qr-retry" class="secondary" type="button" hidden>重新获取二维码</button>
+</dialog>
+<section id="daily-view" hidden>
+<div class="page-intro"><div class="eyebrow">企业微信 / 日报</div><h1>填写今日日报</h1><p><time id="daily-today"></time> · 使用已保存的企微会话，通过协议提交日报。</p></div>
+<div class="daily-layout">
+<section class="side-panel"><h2>日报内容</h2>
+<div id="daily-fields" class="daily-fields"></div>
+<p class="daily-note">附件上传暂未接入。</p></section>
+<aside class="side-panel"><h2>汇报设置</h2>
+<p class="daily-note">默认带入模板汇报对象，可取消选择。</p>
+<div id="daily-recipients" class="daily-recipients"></div>
+
+<button id="daily-submit" type="button" disabled>提交今日日报</button>
+<p id="daily-message" role="status" aria-live="polite"></p>
+</aside>
+</div></section>
 </main>
 <dialog id="login-dialog" aria-labelledby="login-title">
-<div class="login-dialog-head"><div><div class="eyebrow">账户管理</div><h2 id="login-title">登录平台</h2></div><button id="close-login" class="icon-button" type="button" aria-label="关闭登录设置">×</button></div>
-<p class="login-description">使用平台账号登录，登录成功后会在本机保存会话。</p>
+<div class="login-dialog-head"><div><div class="eyebrow">账户管理</div><h2 id="login-title">登录内管系统</h2></div><button id="close-login" class="icon-button" type="button" aria-label="关闭登录设置">×</button></div>
+<p class="login-description">请输入内管系统的账号和密码。登录成功后会在本机保存会话。</p>
 <div class="login-form">
-<label for="login-username">账号</label><input id="login-username" autocomplete="username" placeholder="请输入平台账号">
-<label for="login-password">密码</label><div class="password-wrap"><input id="login-password" type="password" autocomplete="current-password" placeholder="请输入平台密码"><button id="toggle-password" type="button" class="text-button" aria-label="显示密码" aria-pressed="false">显示</button></div>
-<button id="account-login" type="button">账号密码登录</button>
+<label for="login-username">账号</label><input id="login-username" autocomplete="username" placeholder="请输入内管系统账号">
+<label for="login-password">密码</label><div class="password-wrap"><input id="login-password" type="password" autocomplete="current-password" placeholder="请输入内管系统密码"><button id="toggle-password" type="button" class="text-button" aria-label="显示密码" aria-pressed="false">显示</button></div>
+<button id="account-login" type="button">登录内管系统</button>
 </div>
-<div class="login-alternatives"><details><summary>手动配置 Cookie</summary>
-<label for="cookie">Cookie</label><input id="cookie" type="password" autocomplete="off" placeholder="粘贴单行 Cookie">
-<button id="save" class="secondary" type="button">保存 Cookie</button>
-</details>
-<button id="open-login" class="text-button" type="button">打开系统默认浏览器 ↗</button>
-</div>
-<div class="login-dialog-foot"><span>清除本机保存的登录会话</span><button id="clear-cookie" class="text-button danger" type="button">清除 Cookie</button></div>
 <p id="login-message" role="status" aria-live="polite"></p>
 </dialog>
 <template id="row-template">
 <article class="row">
-<div class="rowhead"><div class="day-group"><strong class="day"></strong><label class="date-control"><span class="sr-only">日期</span><input class="date" type="date" required></label></div><div class="row-actions"><label class="hours-control">工时<input class="hours" type="number" min="0" max="24" step="0.01" value="8"></label><button class="remove" type="button" aria-label="删除明细">删除</button></div></div>
+<div class="rowhead"><div class="day-group"><strong class="day"></strong><label class="date-control"><span class="sr-only">日期</span><input class="date" type="date" required></label></div><div class="row-actions"><label class="hours-control">工时<input class="hours" type="number" min="0" max="24" step="0.01" value="8"></label><button class="row-toggle" type="button" aria-expanded="true">收起</button><button class="row-clear" type="button">清空内容</button><button class="remove" type="button" aria-label="删除明细">删除</button></div></div>
+<div class="row-project-control"><span class="row-project-label">使用默认项目</span><button class="row-choose-project secondary" type="button">更换项目</button><button class="row-default-project text-button" type="button" hidden>恢复默认</button></div>
 <div class="row-metadata" hidden><label>项目名称<input class="project" readonly placeholder="从默认项目带出"></label>
 <label>项目编码<input class="code" readonly placeholder="自动带出"></label>
 <label>节点名称<input class="node" readonly placeholder="自动带出"></label>
 <label>负责人<input class="responsible" readonly placeholder="自动带出"></label></div>
-<label>工作内容<textarea class="content" rows="3" placeholder="填写当天工作内容" required></textarea></label>
+<label><span class="content-label">工作内容 <span class="source-badge" hidden>来源：企业微信</span></span><textarea class="content" rows="3" placeholder="填写当天工作内容" required></textarea></label>
 </article>
 </template>
 </body></html>

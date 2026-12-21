@@ -90,7 +90,7 @@ def save_config(cookie, urls, template_id=None):
         Path(name).unlink(missing_ok=True)
 
 
-def parse_response(data):
+def parse_response(data, include_details=False):
     if not isinstance(data, dict) or data.get("head", {}).get("ret") != 0:
         raise ValueError("企业微信接口返回失败，请检查登录态")
     body = data.get("body") or {}
@@ -106,16 +106,20 @@ def parse_response(data):
             continue
         day = datetime.fromtimestamp(stamp, CN).date().isoformat()
         answers = []
+        fields = []
         for item in (reply.get("form_reply") or {}).get("items") or []:
             title = questions.get(item.get("question_id"), "")
-            if title not in ("今日工作", "今日完成工作", "今日工作内容", "工作内容"):
-                continue
             rich = item.get("rich_text_reply") or {}
             text = plain_text(rich.get("text_reply") or item.get("text_reply"))
-            if text:
+            if text and title:
+                fields.append({"title": title, "content": text})
+            if text and title in ("今日工作", "今日完成工作", "今日工作内容", "工作内容"):
                 answers.append(text)
-        if answers:
-            results.append({"date": day, "content": "\n".join(answers)})
+        if answers or (include_details and fields):
+            row = {"date": day, "content": "\n".join(answers)}
+            if include_details:
+                row["fields"] = fields
+            results.append(row)
     return results
 
 
@@ -155,7 +159,7 @@ def post_read(url, *, headers, timeout, json=None, params=None, **kwargs):
         raise requests.RequestException("系统 HTTPS 请求失败") from None
 
 
-def fetch_reports(week_days=None, config=None):
+def fetch_reports(week_days=None, config=None, include_details=False):
     config = config or load_config()
     if not config.get("cookie") or not config.get("urls"):
         raise ValueError("请先配置企业微信 Cookie 和日志详情地址")
@@ -209,9 +213,86 @@ def fetch_reports(week_days=None, config=None):
             response = post_read(url, data=b"", headers=headers, timeout=20, allow_redirects=False)
             if response.status_code != 200:
                 raise ValueError("企业微信接口请求失败，请检查登录态")
-            results.extend(parse_response(response.json()))
+            results.extend(parse_response(response.json(), include_details=include_details))
         except requests.RequestException:
             raise ValueError("无法连接企业微信，请检查网络") from None
         except json.JSONDecodeError:
             raise ValueError("企业微信未返回 JSON，请更新登录态") from None
     return results
+
+
+def journal_connection(config):
+    if not config.get("cookie") or not config.get("urls") or not config.get("template_id"):
+        raise ValueError("请先登录企业微信")
+    query = parse_qs(urlsplit(normalize_url(config["urls"][0])).query)
+    headers = {"Cookie": config["cookie"], "Origin": "https://doc.weixin.qq.com",
+               "Referer": "https://doc.weixin.qq.com/journal/create",
+               "X-Requested-With": "XMLHttpRequest"}
+    return query, headers
+
+
+def submitted_page(config, cursor=0, limit=20):
+    """Read the same unfiltered-by-date submitted list used by the journal UI."""
+    query, headers = journal_connection(config)
+    if not isinstance(cursor, int) or cursor < 0:
+        raise ValueError("分页游标无效")
+    payload = {"lastjournal_id": cursor, "direction": 1, "limit": limit,
+               "isconditionquery": True, "querydetail": {
+                   "submission_type": 1, "template_id": config["template_id"]}}
+    try:
+        response = post_read(LIST_ENDPOINT, params={"sid": query["sid"][0], "wedoc_xsrf": "1"},
+                             headers=headers, timeout=20, json=payload)
+        if response.status_code != 200:
+            raise ValueError("企微日志列表请求失败，请检查登录状态")
+        data = response.json()
+        if data.get("errcode") != 0:
+            raise ValueError("企微日志列表读取失败，请检查登录状态")
+        entries = data.get("entrys") or []
+        rows = []
+        for entry in entries:
+            stamp = entry.get("createtime")
+            uid = entry.get("journaluuid")
+            if not isinstance(stamp, (int, float)) or not uid:
+                continue
+            dt = datetime.fromtimestamp(stamp, CN)
+            rows.append({"id": uid, "date": dt.date().isoformat(), "time": dt.strftime("%H:%M")})
+        end = data.get("endflag") == 1 or not entries
+        next_cursor = entries[-1].get("journalid") if entries else None
+        if not end and (not isinstance(next_cursor, int) or next_cursor == cursor):
+            raise ValueError("企微分页游标未推进")
+        return {"rows": rows, "next_cursor": None if end else next_cursor}
+    except requests.RequestException:
+        raise ValueError("无法连接企业微信日志列表") from None
+
+
+def submitted_detail(config, uid):
+    if not isinstance(uid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{8,200}", uid):
+        raise ValueError("日志标识无效")
+    query, headers = journal_connection(config)
+    url = ENDPOINT + "?" + urlencode({"f": "json", "form_id": query["form_id"][0],
+          "flow_journaluuids": uid, "sid": query["sid"][0], "type": "11", "wedoc_xsrf": "1"})
+    try:
+        response = post_read(url, data=b"", headers=headers, timeout=20)
+        if response.status_code != 200:
+            raise ValueError("企微日志详情读取失败")
+        data = response.json()
+        rows = parse_response(data, include_details=True)
+        recipients = []
+        for reply in (data.get("body") or {}).get("answer_replys") or []:
+            info = {str(person.get("vid")): person.get("name", "")
+                    for person in reply.get("read_info") or [] if isinstance(person, dict)}
+            ids = (reply.get("jouranl_entry") or {}).get("reportvids") or []
+            for vid in ids:
+                person = {"id": str(vid), "name": info.get(str(vid), "")}
+                if person not in recipients:
+                    recipients.append(person)
+        identity = {}
+        for reply in (data.get("body") or {}).get("answer_replys") or []:
+            if reply.get("reply_name") or reply.get("user_name"):
+                identity = {"name": reply.get("user_name") or reply.get("reply_name"),
+                            "avatar": reply.get("avatar") or "",
+                            "company": reply.get("corp_name") or ""}
+                break
+        return {"rows": rows, "recipients": recipients, "identity": identity}
+    except requests.RequestException:
+        raise ValueError("无法连接企业微信日志详情") from None

@@ -28,6 +28,17 @@ class WeComReportsTest(unittest.TestCase):
         self.assertEqual(parse_response(data), [{"date": "2026-12-14", "content": "开发\n测试\n完成"}])
         self.assertEqual(plain_text("<script>bad</script>正常"), "正常")
 
+    def test_log_details_include_other_fields(self):
+        data = {"head": {"ret": 0}, "body": {"has_login": True,
+            "form": {"question": {"items": [{"question_id": 1, "title": "今日工作"},
+                                            {"question_id": 2, "title": "明日计划"}]}},
+            "answer_replys": [{"ctime": 1797213600, "form_reply": {"items": [
+                {"question_id": 1, "text_reply": "开发"},
+                {"question_id": 2, "text_reply": "测试"}]}}]}}
+        row = parse_response(data, include_details=True)[0]
+        self.assertEqual(row["content"], "开发")
+        self.assertEqual(row["fields"][1], {"title": "明日计划", "content": "测试"})
+
     def test_expired_session(self):
         with self.assertRaises(ValueError):
             parse_response({"head": {"ret": 0}, "body": {"has_login": False}})

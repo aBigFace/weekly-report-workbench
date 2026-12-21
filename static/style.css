@@ -403,3 +403,351 @@ body.auth-locked {
   box-shadow: 0 20px 65px #183e3022;
 }
 .auth-locked .login-dialog-foot { display: none; }
+
+.report-nav { display: flex; align-items: center; gap: 4px; margin-right: auto; }
+.report-nav button { background: transparent; color: var(--muted); padding: 8px 16px; }
+.report-nav button[aria-current="page"] { background: var(--wash); color: var(--green-dark); }
+.daily-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); gap: 16px; }
+.daily-layout > .side-panel { align-self: start; }
+.daily-fields { display: grid; gap: 18px; }
+.daily-fields textarea { margin-top: 7px; }
+.daily-note, #daily-message { color: var(--muted); font-size: 13px; margin: 10px 0; }
+#daily-message.error { color: var(--danger); }
+.daily-recipients { display: grid; gap: 8px; margin: 12px 0 18px; }
+.daily-recipients label { display: flex; align-items: center; gap: 8px; }
+.daily-recipients input { width: auto; margin: 0; accent-color: var(--green); }
+#daily-submit { width: 100%; }
+.daily-session { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+.daily-session summary { cursor: pointer; }
+.daily-session button { margin-top: 8px; }
+@media(max-width: 760px) {
+  .daily-layout { grid-template-columns: 1fr; }
+  .top-inner { flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
+  .report-nav { order: 3; width: 100%; }
+}
+#wecom-login-dialog { width: min(420px, calc(100vw - 28px)); padding: 25px; }
+#wecom-login-save { width: 100%; margin-top: 16px; }
+#wecom-login-message { margin: 9px 0 0; font-size: 13px; color: var(--muted); }
+
+.wecom-qr-box {
+  display: grid;
+  place-items: center;
+  min-height: 210px;
+  margin-top: 16px;
+  border: 1px solid var(--border, #d8e0dc);
+  border-radius: 14px;
+  background: #fff;
+  color: #53645e;
+}
+.wecom-qr-box img { width: 100%; max-width: 360px; height: auto; }
+.wecom-qr-box [hidden], #wecom-qr-retry[hidden] { display: none; }
+
+.wecom-results { margin-top: 16px; border-top: 1px solid var(--border, #d8e0dc); padding-top: 12px; }
+#wecom-result-list article { padding: 10px 0; border-bottom: 1px solid var(--border, #d8e0dc); }
+#wecom-result-list p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 5px 0; }
+.wecom-pagination { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.wecom-pagination span { color: var(--muted); font-size: 13px; }
+
+#wecom-logs-dialog { width: min(650px, calc(100vw - 28px)); max-height: 85vh; overflow: auto; padding: 24px; }
+#wecom-logs-status { color: var(--muted); margin: 12px 0; }
+#wecom-result-list h4 { margin: 10px 0 3px; font-size: 13px; color: var(--muted); }
+#wecom-logs-retry[hidden], #wecom-results[hidden] { display: none; }
+
+#wecom-result-list article { border: 0; }
+.submitted-day { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; margin: 8px 0; padding: 12px 15px; }
+.submitted-day > summary { cursor: pointer; font-weight: 700; }
+.submitted-entry { margin: 12px 0 2px 12px; }
+.submitted-entry > summary { cursor: pointer; color: var(--ink); }
+.submitted-body { padding: 8px 0 4px 16px; overflow-wrap: anywhere; }
+.submitted-body p { white-space: pre-wrap; margin: 4px 0; color: var(--ink); }
+.submitted-body h4 { margin: 10px 0 4px; color: var(--muted); }
+
+.work-timeline { margin: 16px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.timeline-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+#timeline-count { color: var(--muted); font-size: 12px; }
+.timeline-days { display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px 5px; }
+.timeline-day { flex: 1 0 64px; display: grid; gap: 2px; text-align: center; background: var(--wash); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.timeline-day span, .timeline-day small { font-size: 12px; color: var(--muted); }
+.timeline-day:hover, .timeline-day:focus-visible { border-color: var(--accent, #116653); }
+.row { scroll-margin-top: 90px; }
+.row.collapsed > label:not(.hours-control) { display: none; }
+.row-toggle { background: transparent; color: var(--muted); padding: 5px 7px; font-size: 13px; }
+
+.submitted-recipients { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin: 3px 0 0 14px; }
+
+.wecom-profile:not([hidden]) { display: flex; align-items: center; gap: 11px; margin: 12px 0; padding: 10px 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+.wecom-profile-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--wash); display: grid; place-items: center; overflow: hidden; color: var(--ink); font-weight: 700; }
+.wecom-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.wecom-profile-avatar [hidden] { display: none; }
+.wecom-profile > span:last-child { display: grid; gap: 2px; }
+.wecom-profile small, #wecom-profile-company { color: var(--muted); font-size: 12px; }
+.top-inner .wecom-profile:not([hidden]) { margin: 0; padding: 5px 9px; border: 0; background: transparent; }
+.top-inner .wecom-profile-avatar { width: 36px; height: 36px; flex: 0 0 36px; }
+#wecom-profile-company:empty { display: none; }
+
+.content-label { display: flex; align-items: center; gap: 9px; }
+.source-badge:not([hidden]) { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: #e0f4e9; color: #176343; border: 1px solid #a8d9bd; font-size: 12px; font-weight: 600; }
+
+/* Timeline status is conveyed by both text and color. */
+.timeline-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 8px; overflow: visible; }
+.timeline-day { min-width: 0; min-height: 108px; padding: 9px 6px; align-content: center; justify-items: center; gap: 3px; border: 1px solid var(--line); }
+.timeline-day .timeline-week, .timeline-day .timeline-length { color: var(--muted); font-size: 12px; }
+.timeline-day strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.timeline-day .timeline-state { font-size: 11px; font-weight: 650; padding: 2px 7px; border-radius: 20px; }
+.timeline-day[data-state="filled"] { background: #e8f5ed; border-color: #a8d5b8; color: #18553a; }
+.timeline-day[data-state="filled"] .timeline-state { background: #cce9d6; color: #18553a; }
+.timeline-day[data-state="empty"] { background: #fff5e4; border-color: #e8ce9b; color: #704b16; }
+.timeline-day[data-state="empty"] .timeline-state { background: #f8e5bd; color: #704b16; }
+.timeline-day[data-state="partial"] { background: #edf1fc; border-color: #bccbec; color: #344c83; }
+.timeline-day[data-state="partial"] .timeline-state { background: #d9e3fa; color: #344c83; }
+.timeline-day[aria-current="date"], .timeline-day:focus-visible { outline: 2px solid var(--green, #116653); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .timeline-day { transition: none; }
+}
+
+/* One account control, with the connected WeCom identity in its menu. */
+.account-menu > summary { gap: 9px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.account-menu > summary:hover, .account-menu[open] > summary { background: var(--wash); }
+.account-menu .top-profile { gap: 9px; }
+.account-menu .top-profile img, .account-menu .avatar-fallback { width: 36px; height: 36px; }
+.account-menu .top-profile-text { min-width: 0; }
+.account-menu .top-profile-text > span { max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wecom-connected:not([hidden]) { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 20px; color: #176343; background: #e0f4e9; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.wecom-connected i { width: 6px; height: 6px; border-radius: 50%; background: #28875b; }
+.account-popover { width: min(300px, calc(100vw - 28px)); padding: 12px; }
+.account-popover .wecom-profile:not([hidden]) { display: flex; margin: 0 0 8px; padding: 10px; background: var(--soft); border: 1px solid var(--line); }
+.account-popover .wecom-profile-avatar { flex: 0 0 36px; width: 36px; height: 36px; }
+.account-popover .wecom-profile > span:last-child { gap: 2px; }
+@media (max-width: 600px) {
+  .account-menu .top-profile-text > span { display: none; }
+  .wecom-connected:not([hidden]) { font-size: 0; padding: 5px; }
+  .wecom-connected i { width: 7px; height: 7px; }
+}
+#business-fields input[readonly] { background: var(--soft); color: var(--ink); cursor: text; }
+
+.wecom-account { position: relative; }
+.wecom-account > summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; padding: 6px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.wecom-account > summary::-webkit-details-marker { display: none; }
+.wecom-account > summary:hover, .wecom-account[open] > summary { background: var(--wash); }
+.wecom-header-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--wash); color: var(--green-dark); font-weight: 700; }
+.wecom-header-text { display: grid; text-align: left; }
+.wecom-header-text strong { font-size: 14px; line-height: 1.3; }
+.wecom-header-text small { font-size: 11px; color: var(--muted); }
+.wecom-account.connected .wecom-header-text small { color: #176343; }
+.wecom-popover { position: absolute; top: calc(100% + 8px); right: 0; z-index: 6; width: min(260px, calc(100vw - 28px)); padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 12px 32px #20372b20; }
+.wecom-popover .wecom-profile:not([hidden]) { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 10px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; }
+@media(max-width: 600px) {
+  .wecom-account > summary { padding: 4px 6px; gap: 5px; }
+  .wecom-header-icon { width: 28px; height: 28px; }
+}
+.wecom-header-icon { overflow: hidden; }
+.wecom-header-icon img { width: 100%; height: 100%; object-fit: cover; }
+.wecom-header-icon [hidden] { display: none; }
+.wecom-account.connected .wecom-header-icon { border-radius: 50%; }
+
+.row-toggle:hover, .row-toggle:focus-visible {
+  background: var(--wash);
+  color: var(--green-dark);
+}
+.row-toggle:active { background: #cfe5d9; color: var(--green-dark); }
+
+.row-clear { background: transparent; color: var(--muted); padding: 5px 7px; font-size: 13px; }
+.row-clear:hover, .row-clear:focus-visible { background: var(--wash); color: var(--green-dark); }
+.row-clear.can-undo { color: var(--green-dark); }
+
+.wecom-panel {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: 10px 16px; padding: 16px 18px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+}
+.wecom-panel-main, .wecom-panel-actions, .wecom-panel-feedback { display: flex; align-items: center; }
+.wecom-panel-main { gap: 12px; min-width: 0; }
+.wecom-panel-icon { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--wash); color: var(--green-dark); }
+.wecom-panel-icon svg { width: 23px; height: 23px; }
+.wecom-panel-copy h3 { font-size: 16px; margin: 0; line-height: 1.4; }
+.wecom-panel-copy p { margin: 3px 0 0; line-height: 1.5; }
+.wecom-panel-actions { gap: 8px; flex-wrap: wrap; }
+.wecom-panel-actions button { font-size: 13px; padding: 9px 12px; }
+.wecom-panel-feedback { grid-column: 1 / -1; gap: 7px; border-top: 1px solid var(--line); padding-top: 9px; }
+.wecom-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #5a9178; flex: none; }
+.wecom-panel-feedback:has(#wecom-status:empty) { display: none; }
+@media (max-width: 850px) {
+  .wecom-panel { grid-template-columns: 1fr; }
+}
+
+/* Keep navigation and weekly settings in reach while editing long reports. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+@media (min-width: 701px) {
+  .editor-layout > .sidebar {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    max-height: calc(100dvh - 104px);
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #bccdc2 transparent;
+    padding: 2px;
+    margin: -2px;
+  }
+}
+.row { scroll-margin-top: 90px; }
+
+/* Shared account menu appearance */
+.wecom-account > summary, .account-menu > summary {
+  gap: 9px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.wecom-account > summary:hover, .wecom-account[open] > summary,
+.account-menu > summary:hover, .account-menu[open] > summary {
+  background: var(--wash);
+}
+.wecom-popover, .account-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: auto;
+  width: min(300px, calc(100vw - 28px));
+  padding: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: 0 12px 32px #20372b20;
+  z-index: 6;
+}
+.wecom-header-icon { width: 36px; height: 36px; }
+.wecom-account[open] .menu-chevron, .account-menu[open] .menu-chevron {
+  transform: rotate(180deg);
+}
+.wecom-popover .menu-item, .account-popover .menu-item {
+  border-radius: 8px;
+  padding: 10px;
+}
+.menu-item.danger:hover, .menu-item.danger:focus-visible {
+  color: var(--danger);
+  background: #fbeceb;
+}
+@media (max-width: 600px) {
+  .wecom-account > summary, .account-menu > summary { padding: 4px 6px; gap: 5px; }
+  .wecom-header-icon { width: 28px; height: 28px; }
+}
+
+/* Keep both account controls together at the right edge. */
+.top-inner { justify-content: flex-start; }
+.report-nav { margin-right: 0; }
+.header-accounts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  min-width: 0;
+}
+.header-accounts .account-menu { margin-left: 0; }
+.header-accounts > details { min-width: 0; }
+.header-accounts > details > summary {
+  min-height: 48px;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+}
+.header-accounts .wecom-header-text,
+.header-accounts .top-profile-text { min-width: 0; }
+.header-accounts .wecom-header-icon,
+.header-accounts .avatar-fallback,
+.header-accounts .top-profile img { flex-shrink: 0; }
+.header-accounts .top-profile-text > span { max-width: 190px; }
+@media (max-width: 760px) {
+  .top-inner { flex-wrap: wrap; gap: 8px; }
+  .header-accounts { gap: 6px; }
+  .header-accounts .top-profile-text > span { display: none; }
+  .header-accounts > details > summary { min-height: 40px; padding: 4px 6px; gap: 5px; }
+  .header-accounts .wecom-header-icon { width: 28px; height: 28px; }
+}
+@media (max-width: 520px) {
+  .header-accounts { width: 100%; justify-content: flex-end; order: 2; }
+  .report-nav { order: 3; }
+}
+
+.row-project-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.row-project-label {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.row-choose-project { padding: 5px 10px; font-size: 13px; }
+.row-default-project { font-size: 13px; color: var(--green); }
+
+.report-actions { display: grid; gap: 9px; }
+.report-actions button { width: 100%; padding: 11px; }
+.report-preview {
+  width: min(720px, calc(100vw - 28px));
+  max-height: min(850px, calc(100dvh - 32px));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 65px #20372b30;
+}
+.report-preview[open] { display: flex; flex-direction: column; }
+.preview-heading, .preview-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; }
+.preview-heading h2 { margin: 3px 0; }
+.preview-heading p, .preview-footer span { color: var(--muted); font-size: 13px; }
+.preview-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; padding: 0 24px 16px; }
+.preview-stats > div { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: var(--wash); }
+.preview-stats span, .preview-meta span, .preview-meta small { color: var(--muted); font-size: 12px; }
+.preview-stats strong { color: var(--green-dark); font-size: 18px; }
+.preview-days { overflow-y: auto; min-height: 0; padding: 0 24px 18px; }
+.preview-day { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 8px; }
+.preview-day h3 { font-size: 15px; margin: 0 0 8px; }
+.preview-entry { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+.preview-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.preview-meta strong { flex: 1; overflow-wrap: anywhere; }
+.preview-meta small { background: var(--wash); border-radius: 8px; padding: 2px 6px; }
+.preview-entry p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin: 8px 0 0; font-size: 14px; }
+.preview-empty { color: var(--muted); }
+.preview-footer { border-top: 1px solid var(--line); }
+@media(max-width: 520px) {
+  .preview-heading, .preview-footer { padding: 14px; }
+  .preview-stats, .preview-days { padding-left: 14px; padding-right: 14px; }
+}
+
+/* Quiet scrollbars in long work descriptions and report previews. */
+.content, .preview-days {
+  scrollbar-width: thin;
+  scrollbar-color: #a8beb2 transparent;
+}
+.content::-webkit-scrollbar, .preview-days::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.content::-webkit-scrollbar-track, .preview-days::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
+}
+.content::-webkit-scrollbar-thumb, .preview-days::-webkit-scrollbar-thumb {
+  background: #a8beb2;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 12px;
+}
+.content::-webkit-scrollbar-thumb:hover, .preview-days::-webkit-scrollbar-thumb:hover {
+  background-color: #769585;
+}
+.content { resize: vertical; }
+.content::-webkit-resizer { background: transparent; }

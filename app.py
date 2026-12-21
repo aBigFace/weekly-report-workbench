@@ -2,10 +2,7 @@ import hmac
 import os
 import secrets
 import time
-import webbrowser
 import json
-import subprocess
-import sys
 from pathlib import Path
 import requests
 
@@ -19,8 +16,10 @@ from credentials import load_cookie, save_cookie
 from protocol_login import login as protocol_login
 from user_profile import get_profile, get_avatar
 import wecom_reports
+import wecom_daily
 import platform_http
-import wecom_browser_bridge
+import wecom_session
+import wecom_qr
 from weekly import FLOW, FORM, CHILD
 
 app = Flask(__name__)
@@ -28,7 +27,7 @@ app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 CSRF = secrets.token_urlsafe(32)
 session_cookie = load_cookie()
 pending = {}
-wecom_browser_process = None
+daily_pending = {}
 
 
 @app.before_request
@@ -87,24 +86,12 @@ def account_login():
         save_cookie(cookie)
         session_cookie = cookie
         pending.clear()
+        daily_pending.clear()
         return jsonify(ok=True)
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
     except OSError:
         return jsonify(error="登录成功但凭证保存失败，请检查文件权限"), 500
-
-
-LOGIN_URL = "https://bee.ai-paas.com/SystemFrameWorkV3/Service.8b4d068a-ff2b-4261-8809-2e64fa68d33e.aspx"
-
-
-@app.post("/api/open-login")
-def open_login():
-    try:
-        if not webbrowser.open_new_tab(LOGIN_URL):
-            return jsonify(error="系统默认浏览器未能打开，请手动访问登录地址"), 500
-        return jsonify(ok=True)
-    except (OSError, webbrowser.Error):
-        return jsonify(error="无法启动默认浏览器，请手动访问登录地址"), 500
 
 
 @app.post("/api/config")
@@ -117,6 +104,7 @@ def configure():
             raise ValueError("请输入单行 Cookie")
         save_cookie(cookie)
         pending.clear()
+        daily_pending.clear()
         session_cookie = cookie
         return jsonify(ok=True, has_cookie=True)
     except (ValueError, TypeError):
@@ -132,6 +120,7 @@ def clear_config():
         save_cookie("")
         session_cookie = ""
         pending.clear()
+        daily_pending.clear()
         return jsonify(ok=True)
     except OSError:
         return jsonify(error="清除 Cookie 失败，请检查后端文件权限"), 500
@@ -145,31 +134,122 @@ def get_drafts():
         return jsonify(error="读取草稿失败，请检查后端 JSON 文件"), 500
 
 
+@app.get("/api/wecom/qr/check")
+def wecom_qr_check():
+    return jsonify(authenticated=wecom_qr.valid_session())
+
+
+@app.post("/api/wecom/qr/start")
+def wecom_qr_start():
+    wecom_qr.start()
+    return jsonify(wecom_qr.status())
+
+
+@app.get("/api/wecom/qr/status")
+def wecom_qr_status():
+    return jsonify(wecom_qr.status())
+
+
+@app.get("/api/wecom/qr/image")
+def wecom_qr_image():
+    image = wecom_qr.image()
+    return Response(image, mimetype="image/png") if image else Response(status=404)
+
+
+@app.post("/api/wecom/qr/stop")
+def wecom_qr_stop():
+    wecom_qr.stop()
+    return jsonify(ok=True)
+
+
+@app.post("/api/wecom/logout")
+def wecom_logout():
+    try:
+        wecom_qr.stop()
+        wecom_session.clear_session()
+        return jsonify(ok=True)
+    except OSError:
+        return jsonify(error="退出企业微信失败，请检查本地文件权限"), 500
+
+
 @app.get("/api/wecom/status")
 def wecom_status():
     try:
-        config = wecom_browser_bridge.saved_config() or wecom_reports.load_config()
-        return jsonify(configured=bool((wecom_browser_bridge.ROOT / "alive").exists() or (config.get("cookie") and config.get("urls"))),
+        config = wecom_session.saved_config() or wecom_reports.load_config()
+        return jsonify(configured=bool(config.get("cookie") and config.get("urls")),
                        list_enabled=bool(config.get("template_id")),
                        count=len(config.get("urls", [])))
     except (OSError, ValueError):
         return jsonify(error="企业微信配置读取失败"), 500
 
 
-@app.post("/api/wecom/open-browser")
-def open_wecom_browser():
-    global wecom_browser_process
-    if wecom_browser_process and wecom_browser_process.poll() is None:
-        return jsonify(ok=True, already_open=True)
+@app.get("/api/wecom/profile")
+def wecom_profile():
     try:
-        import importlib.util
-        if importlib.util.find_spec("playwright") is None:
-            return jsonify(error="缺少 Playwright，请重新运行启动脚本安装依赖"), 400
-        script = Path(__file__).resolve().with_name("open_wecom_browser.py")
-        wecom_browser_process = subprocess.Popen([sys.executable, str(script)])
+        profile = wecom_daily.wecom_identity()
+        return jsonify(name=profile.get("name", ""), company=profile.get("company", ""),
+                       has_avatar=bool(profile.get("avatar")))
+    except (ValueError, OSError, KeyError, requests.RequestException) as exc:
+        return jsonify(error=str(exc)), 400
+
+
+@app.get("/api/wecom/profile/avatar")
+def wecom_profile_avatar():
+    try:
+        data, mime = wecom_daily.wecom_avatar()
+        return Response(data, mimetype=mime)
+    except (ValueError, OSError, KeyError, requests.RequestException):
+        return Response(status=404)
+
+
+@app.get("/api/wecom/daily/template")
+def wecom_daily_template():
+    try:
+        return jsonify(wecom_daily.public_template())
+    except (ValueError, OSError, KeyError, requests.RequestException) as exc:
+        return jsonify(error=str(exc)), 400
+
+
+@app.post("/api/wecom/session")
+def save_wecom_session():
+    cookie = str((request.get_json(silent=True) or {}).get("cookie", "")).strip()
+    if not cookie or len(cookie) > 30000 or any(c in cookie for c in "\r\n"):
+        return jsonify(error="请填写有效的单行企微 Cookie"), 400
+    config = wecom_session.config_from_cookie(cookie)
+    if not config:
+        return jsonify(error="Cookie 缺少 wedoc_sid"), 400
+    try:
+        wecom_daily.read_template(config)
+        wecom_session.write_json(wecom_session.SESSION, {"cookie": cookie})
         return jsonify(ok=True)
-    except OSError:
-        return jsonify(error="无法启动浏览器，请检查本机 Chrome 安装"), 500
+    except (ValueError, OSError, KeyError, requests.RequestException) as exc:
+        return jsonify(error=str(exc)), 400
+
+
+@app.post("/api/wecom/daily")
+def wecom_daily_submit():
+    data = request.get_json(silent=True) or {}
+    try:
+        if data.get("submit") is True:
+            token = data.get("token", "")
+            item = daily_pending.pop(token, None)
+            if not item or time.time() - item["time"] > 300:
+                return jsonify(error="日报预览已过期或已使用，请重新检查"), 400
+            try:
+                response = wecom_daily.send_fields(item["fields"], item["params"], item["headers"])
+            except requests.RequestException:
+                return jsonify(error="提交结果未确认，请先在企微核查，勿重复提交"), 502
+            return jsonify(confirmed=wecom_daily.confirmed(response), status=response.status_code)
+        fields, params, headers = wecom_daily.prepare(data.get("answers"), data.get("recipients"))
+        now = time.time()
+        for key in list(daily_pending):
+            if now - daily_pending[key]["time"] > 300:
+                del daily_pending[key]
+        token = secrets.token_urlsafe(24)
+        daily_pending[token] = {"time": now, "fields": fields, "params": params, "headers": headers}
+        return jsonify(token=token)
+    except (ValueError, TypeError, KeyError, OSError, requests.RequestException) as exc:
+        return jsonify(error=str(exc)), 400
 
 
 @app.post("/api/wecom/config")
@@ -182,17 +262,35 @@ def wecom_config():
         return jsonify(error=str(exc)), 400
 
 
+@app.post("/api/wecom/logs")
+def wecom_logs():
+    data = request.get_json(silent=True) or {}
+    try:
+        config = wecom_session.saved_config() or wecom_reports.load_config()
+        return jsonify(wecom_reports.submitted_page(config, data.get("cursor", 0)))
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        return jsonify(error=str(exc)), 400
+
+
+@app.post("/api/wecom/logs/detail")
+def wecom_log_detail():
+    data = request.get_json(silent=True) or {}
+    try:
+        config = wecom_session.saved_config() or wecom_reports.load_config()
+        return jsonify(wecom_reports.submitted_detail(config, data.get("id")))
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        return jsonify(error=str(exc)), 400
+
+
 @app.post("/api/wecom/import")
 def wecom_import():
     data = request.get_json(silent=True) or {}
     try:
         week_days = iso_week_dates(data.get("week", ""))
         days = {d.isoformat() for d in week_days}
-        config = wecom_browser_bridge.saved_config()
+        config = wecom_session.saved_config()
         if config:
             rows = wecom_reports.fetch_reports(week_days, config)
-        elif (wecom_browser_bridge.ROOT / "alive").exists():
-            rows = wecom_browser_bridge.request_reports(week_days)
         else:
             rows = wecom_reports.fetch_reports(week_days)
         return jsonify(rows=[r for r in rows if r["date"] in days])

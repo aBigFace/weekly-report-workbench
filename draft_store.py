@@ -39,7 +39,10 @@ def update_state(action, week, draft=None, updated=0):
         if len(draft["rows"]) > 100:
             raise ValueError("明细最多 100 条")
         draft = {"rows": [
-            {k: str(row.get(k, ""))[:10000] for k in ("date", "content", "hours")}
+            {**{k: str(row.get(k, ""))[:10000] for k in ("date", "content", "hours")},
+             "source": "wecom" if row.get("source") == "wecom" else "",
+             "skip_wecom": row.get("skip_wecom") is True,
+             "project": row.get("project") if isinstance(row.get("project"), dict) else None}
             for row in draft["rows"] if isinstance(row, dict)
         ], "project": draft.get("project") if isinstance(draft.get("project"), dict) else None,
             "updated": int(updated)}
