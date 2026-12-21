@@ -33,6 +33,15 @@ pending = {}
 daily_pending = {}
 
 
+@app.errorhandler(404)
+@app.errorhandler(405)
+@app.errorhandler(500)
+def api_error(error):
+    if request.path.startswith("/api/"):
+        return jsonify(error="工作台接口不可用，请重启本地服务并刷新页面"), error.code
+    return error
+
+
 @app.before_request
 def protect_local_requests():
     global session_cookie

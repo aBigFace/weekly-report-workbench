@@ -296,7 +296,9 @@ function changeWeek() {
 }
 async function api(path, data) {
   const r = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(data)});
-  const result = await r.json();
+  let result;
+  try { result = await r.json(); }
+  catch (_) { throw new Error('工作台服务版本可能过旧，请重启本地服务并刷新页面'); }
   if (!r.ok) throw new Error(result.error || '请求失败');
   return result;
 }

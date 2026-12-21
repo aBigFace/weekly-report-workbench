@@ -25,7 +25,9 @@
       headers:{'Content-Type':'application/json','X-CSRF-Token':find('meta[name="csrf"]').content},
       body:JSON.stringify(data)};
     const response = await fetch(url, opts);
-    const result = await response.json();
+    let result;
+    try { result = await response.json(); }
+    catch (_) { throw new Error('工作台服务版本可能过旧，请重启本地服务并刷新页面'); }
     if (!response.ok) throw new Error(result.error || '请求失败');
     return result;
   }
