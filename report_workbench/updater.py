@@ -122,7 +122,7 @@ def install_release(cache, sha, release):
                     with tar.extractfile(entry) as src, target.open("wb") as dst:
                         shutil.copyfileobj(src, dst)
                     target.chmod(entry.mode & 0o777)
-        venv.EnvBuilder(with_pip=True).create(release / ".venv")
+        venv.EnvBuilder(with_pip=True, symlinks=os.name != "nt").create(release / ".venv")
         python = str(python_in(release))
         subprocess.run([python, "-m", "pip", "install", "-r", str(release / "requirements-mcp.txt")],
                        cwd=release, check=True, timeout=240, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

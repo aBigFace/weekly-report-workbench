@@ -96,7 +96,7 @@ def main():
     python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not args.config_only:
         if not python.exists():
-            venv.EnvBuilder(with_pip=True).create(env)
+            venv.EnvBuilder(with_pip=True, symlinks=os.name != "nt").create(env)
         subprocess.run([str(python), "-m", "pip", "install", "-r", str(ROOT / "requirements-mcp.txt")],
                        check=True, stdout=sys.stderr)
     if not python.exists():
