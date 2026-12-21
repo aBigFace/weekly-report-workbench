@@ -22,4 +22,4 @@ Codex 也可以直接运行 `codex mcp add weekly-report -- /绝对路径/.venv-
 
 未登录时，调用相关工具会打开本机浏览器登录页。企微显示扫码二维码，内管系统显示账号密码表单。完成登录后重新调用工具。也可直接调用 `login`，参数为 `wecom` 或 `platform`。
 
-`list_daily_logs` 支持分页，`daily_log_detail` 读取详情，`search_projects` 查询内管项目，`login_status` 检查登录。凭证保存在项目的私有目录，勿提交该目录。登录页仅监听本机并短时有效。提交超时或结果不明确时，请先在企微核查。
+`list_daily_logs` 支持分页，`daily_log_detail` 读取详情，`search_projects` 查询内管项目，`login_status` 检查登录。MCP 和网页共用用户级数据目录，日报草稿也可在网页日报页恢复。目录位置见 [README](../README.md#数据与提交)。请勿分享凭证。登录页仅监听本机并短时有效。提交超时或结果不明确时，请先在企微核查。

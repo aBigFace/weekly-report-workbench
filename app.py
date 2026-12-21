@@ -21,23 +21,32 @@ from report_workbench.integrations import platform_http
 from report_workbench.integrations import wecom_session
 from report_workbench.integrations import wecom_qr
 from report_workbench.core.weekly import FLOW, FORM, CHILD
+from report_workbench.paths import initialize_storage
+from report_workbench.core import daily_drafts
+from datetime import datetime, timedelta, timezone
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 CSRF = secrets.token_urlsafe(32)
-session_cookie = load_cookie()
+session_cookie = ""
 pending = {}
 daily_pending = {}
 
 
 @app.before_request
 def protect_local_requests():
+    global session_cookie
     if request.host.split(":")[0] not in {"localhost", "127.0.0.1", "[::1]"}:
         return jsonify(error="仅允许本机访问"), 403
     if request.method == "POST":
         token = request.headers.get("X-CSRF-Token", "")
         if not hmac.compare_digest(token, CSRF):
             return jsonify(error="页面已失效，请刷新"), 403
+    current_cookie = load_cookie()
+    if current_cookie != session_cookie:
+        session_cookie = current_cookie
+        pending.clear()
+        daily_pending.clear()
 
 
 @app.after_request
@@ -66,6 +75,11 @@ def profile_info():
                        has_avatar=bool(p.avatar))
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
+
+
+@app.get("/api/account-status")
+def account_status():
+    return jsonify(authenticated=bool(session_cookie))
 
 
 @app.get("/api/profile/avatar")
@@ -132,6 +146,19 @@ def get_drafts():
         return jsonify(load_state())
     except (OSError, ValueError):
         return jsonify(error="读取草稿失败，请检查后端 JSON 文件"), 500
+
+
+@app.route("/api/daily-draft", methods=["GET", "POST"])
+def daily_draft():
+    date = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
+    try:
+        if request.method == "POST":
+            data = request.get_json(silent=True) or {}
+            daily_drafts.save(date, data.get("answers"), data.get("recipients"))
+            return jsonify(saved=True)
+        return jsonify(date=date, draft=daily_drafts.load(date))
+    except (ValueError, OSError) as exc:
+        return jsonify(error=str(exc)), 400
 
 
 @app.get("/api/wecom/qr/check")
@@ -375,4 +402,5 @@ def report():
 
 
 if __name__ == "__main__":
+    initialize_storage()
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "8765")), debug=False)

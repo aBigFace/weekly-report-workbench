@@ -15,7 +15,7 @@
   const recipients = find('#daily-recipients');
   const status = find('#daily-message');
   const submit = find('#daily-submit');
-  let loaded = false, busy = false;
+  let loaded = false, busy = false, saveTimer, dirty = false;
   const notice = (text, error = false) => {
     status.textContent = text;
     status.classList.toggle('error', error);
@@ -28,6 +28,38 @@
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || '请求失败');
     return result;
+  }
+  function values() {
+    return {
+      answers:Object.fromEntries([...fields.querySelectorAll('textarea')].map(x => [x.dataset.question,x.value])),
+      recipients:[...recipients.querySelectorAll('input:checked')].map(x => x.value)
+    };
+  }
+  let saves = Promise.resolve();
+  function scheduleSave() {
+    dirty = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const draft = values();
+      saves = saves.catch(() => {}).then(() => call('/api/daily-draft', draft)).then(() => {
+        if (JSON.stringify(values()) === JSON.stringify(draft)) dirty = false;
+      }).catch(e => notice('草稿保存失败：' + e.message, true));
+    }, 350);
+  }
+  fields.addEventListener('input', scheduleSave);
+  recipients.addEventListener('change', scheduleSave);
+  async function restoreDraft() {
+    const {draft} = await call('/api/daily-draft');
+    if (!draft || dirty) return;
+    for (const input of fields.querySelectorAll('textarea')) {
+      input.value = draft.answers?.[input.dataset.question] || '';
+    }
+    if (Array.isArray(draft.recipients)) {
+      for (const input of recipients.querySelectorAll('input')) {
+        input.checked = draft.recipients.includes(input.value);
+      }
+    }
+    notice('已恢复本机共享日报草稿');
   }
   async function load() {
     if (loaded) return;
@@ -56,6 +88,7 @@
       loaded = true;
       submit.disabled = !data.recipients.length;
       notice(data.recipients.length ? '模板已载入' : '模板没有可用汇报对象', !data.recipients.length);
+      await restoreDraft();
     } catch (e) {
       submit.disabled = true;
       notice(e.message + '，可在右上角登录企业微信', true);
@@ -70,7 +103,10 @@
       if (b === button) b.setAttribute('aria-current','page');
       else b.removeAttribute('aria-current');
     }
-    if (daily) load();
+    if (daily) {
+      if (loaded) restoreDraft().catch(e => notice(e.message, true));
+      else load();
+    }
   };
   window.addEventListener('wecom-logged-out', () => {
     loaded = false;
@@ -84,8 +120,7 @@
   });
   submit.onclick = async () => {
     if (busy) return;
-    const answers = Object.fromEntries([...fields.querySelectorAll('textarea')].map(x => [x.dataset.question,x.value]));
-    const selected = [...recipients.querySelectorAll('input:checked')].map(x => x.value);
+    const {answers, recipients:selected} = values();
     busy = true; submit.disabled = true;
     let sent = false;
     try {

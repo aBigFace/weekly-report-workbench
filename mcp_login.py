@@ -8,6 +8,7 @@ from werkzeug.serving import make_server
 from report_workbench.integrations import credentials
 from report_workbench.integrations import protocol_login
 from report_workbench.integrations import wecom_qr
+from report_workbench.paths import initialize_storage
 
 PAGE = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -59,6 +60,7 @@ poll();
 
 
 def main():
+    initialize_storage()
     parser = argparse.ArgumentParser()
     parser.add_argument("kind", choices=["wecom", "platform"])
     kind = parser.parse_args().kind

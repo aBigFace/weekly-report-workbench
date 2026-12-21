@@ -16,6 +16,8 @@ from report_workbench.integrations import discover
 from report_workbench.integrations import wecom_daily
 from report_workbench.integrations import wecom_reports
 from report_workbench.integrations import wecom_session
+from report_workbench.paths import PRIVATE, initialize_storage
+from report_workbench.core import daily_drafts
 
 mcp = FastMCP("weekly-report-workbench")
 ROOT = Path(__file__).resolve().parent
@@ -122,26 +124,16 @@ def save_daily_draft(answers: dict[str, str], recipients: list[str]) -> dict:
     """将今天的日报草稿保存到本机，不提交。answers 的键为模板题目 ID。"""
     if not answers or any(len(v) > 20000 for v in answers.values()):
         raise ValueError("草稿内容为空或过长")
-    folder = ROOT / "private" / "mcp-drafts"
-    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
-    data = {"date": today(), "answers": answers, "recipients": recipients}
-    fd, name = tempfile.mkstemp(dir=folder)
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False)
-        os.replace(name, folder / (data["date"] + ".json"))
-    finally:
-        Path(name).unlink(missing_ok=True)
-    return {"date": data["date"], "saved": True}
+    date = today()
+    daily_drafts.save(date, answers, recipients)
+    return {"date": date, "saved": True}
 
 
 @mcp.tool()
 def load_daily_draft() -> dict:
     """读取本机今天的日报草稿。"""
-    file = ROOT / "private" / "mcp-drafts" / (today() + ".json")
-    if not file.exists():
-        return {"date": today(), "draft": None}
-    return {"date": today(), "draft": json.loads(file.read_text(encoding="utf-8"))}
+    date = today()
+    return {"date": date, "draft": daily_drafts.load(date)}
 
 
 @mcp.tool()
@@ -177,4 +169,5 @@ def submit_daily(preview_token: str, confirmed: bool = False) -> dict:
 
 
 if __name__ == "__main__":
+    initialize_storage()
     mcp.run(transport="stdio")

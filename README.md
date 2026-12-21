@@ -122,7 +122,7 @@ git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXIT
 | 帮我找客户服务项目 | 查询内管系统项目 |
 | 确认提交这份日报 | 使用已确认的预览提交，返回结果供核查 |
 
-首次使用时按提示在本机浏览器扫码登录企业微信。查询项目或提交周报时登录内管系统。登录凭证保存在本机私有目录。
+首次使用时按提示在本机浏览器扫码登录企业微信。查询项目或提交周报时登录内管系统。MCP 和网页共用本机登录会话，登录一次即可在两端使用。会话过期或主动退出后需要重新登录。
 
 ## 界面预览
 
@@ -199,4 +199,6 @@ python3 -m unittest discover -s tests -v
 
 ## 数据与提交
 
-`private/` 包含本地凭证和草稿，已被 Git 忽略。请勿上传或分享该目录。预览不会提交数据，正式提交前应确认内容和汇报对象。网络超时或结果不明确时，请先到原系统核查，避免重复提交。附件上传尚未接入。
+登录会话和草稿保存在用户级 `report-workbench` 目录。macOS 位于 `~/Library/Application Support/report-workbench`，Windows 位于 `%LOCALAPPDATA%\report-workbench`，Linux 位于 `${XDG_DATA_HOME:-~/.local/share}/report-workbench`。可用 `REPORT_WORKBENCH_DATA_DIR` 指定共享目录，两端须使用相同路径。首次启动会将旧项目 `private/` 中的会话和草稿复制到共享目录，保留原文件。请勿上传或分享这些目录。
+
+预览不会提交数据，正式提交前应确认内容和汇报对象。网络超时或结果不明确时，请先到原系统核查，避免重复提交。附件上传尚未接入。

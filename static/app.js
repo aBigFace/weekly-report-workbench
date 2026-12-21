@@ -992,6 +992,21 @@ if (document.body.classList.contains('auth-locked')) {
   dialog.addEventListener('cancel', e => e.preventDefault());
   $('#close-login').hidden = true;
   dialog.showModal();
+  const checkSharedLogin = async () => {
+    try {
+      const response = await fetch('/api/account-status');
+      if ((await response.json()).authenticated) location.reload();
+    } catch (_) {}
+  };
+  setInterval(checkSharedLogin, 4000);
+  window.addEventListener('focus', checkSharedLogin);
 } else {
   initializeDrafts();
+  window.addEventListener('focus', async () => {
+    try {
+      const response = await fetch('/api/account-status');
+      if (!(await response.json()).authenticated) location.reload();
+      else loadProfile();
+    } catch (_) {}
+  });
 }
