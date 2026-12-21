@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = PRIVATE
 FILE = ROOT / "weekly-drafts.json"
-LOCK = threading.Lock()
+LOCK = threading.RLock()
 WEEK = re.compile(r"^\d{4}-W\d{2}$")
 
 
@@ -72,3 +72,44 @@ def update_state(action, week, draft=None, updated=0):
             tmp.replace(FILE)
         finally:
             tmp.unlink(missing_ok=True)
+
+
+def fill_week_from_wecom(week, days, reports):
+    """Fill empty daily rows only. Existing text and project selections survive."""
+    import time
+    if len(days) != 5:
+        raise ValueError("需要五个工作日")
+    by_date = {}
+    for report in reports:
+        day = report.get("date")
+        content = str(report.get("content") or "").strip()
+        if day in days and content and content not in by_date.setdefault(day, []):
+            by_date[day].append(content)
+    with LOCK:
+        state = read_state()
+        existing = state["drafts"].get(week, {})
+        rows = [dict(row) for row in existing.get("rows", [])]
+        project = existing.get("project") or state.get("default_project")
+        filled = 0
+        for day in days:
+            matches = [row for row in rows if row.get("date") == day]
+            if not matches:
+                row = {"date": day, "content": "", "hours": "8", "project": None}
+                rows.append(row)
+                matches = [row]
+            if day not in by_date or any(str(row.get("content") or "").strip() for row in matches):
+                continue
+            row = next((r for r in matches if not r.get("skip_wecom")), None)
+            if row is None:
+                continue
+            content = "\n\n".join(by_date[day])
+            if len(content) > 10000:
+                raise ValueError("单日内容超过草稿长度限制，请先精简")
+            row.update(content=content, source="wecom")
+            filled += 1
+        rows.sort(key=lambda row: row.get("date", ""))
+        updated = max(int(time.time() * 1000), existing.get("updated", 0) + 1)
+        draft = {"rows": rows, "project": project}
+        update_state("save", week, draft, updated)
+        return {"week": week, "filled_days": filled, "draft": draft,
+                "days_without_logs": [day for day in days if day not in by_date]}

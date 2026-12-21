@@ -23,6 +23,8 @@ from report_workbench.integrations import wecom_session
 from report_workbench.integrations import session_checks
 from report_workbench.paths import PRIVATE, initialize_storage
 from report_workbench.core import daily_drafts
+from report_workbench.core import draft_store
+from report_workbench.core.weekly import iso_week_dates
 
 mcp = FastMCP("weekly-report-workbench")
 ROOT = Path(__file__).resolve().parent
@@ -127,6 +129,26 @@ def search_projects(keyword: str = "", page: int = 0) -> dict:
         if "登录" in str(exc) or "Cookie" in str(exc):
             raise ValueError(open_login("platform")) from None
         raise
+
+
+@mcp.tool()
+def generate_weekly_draft(week: str = "") -> dict:
+    """从企微已提交日报生成周报草稿，默认中国时区本周。保留已有内容，不提交。"""
+    if not week:
+        year, number, _ = datetime.now(timezone(timedelta(hours=8))).date().isocalendar()
+        week = f"{year}-W{number:02d}"
+    days = iso_week_dates(week)
+    states = session_checks.check_report("weekly")
+    for service, state in states.items():
+        if state in ("missing", "expired"):
+            raise ValueError(open_login(service))
+        if state != "valid":
+            raise ValueError(("企业微信" if service == "wecom" else "内管系统") + "连接失败，请稍后重试")
+    config = wecom_session.saved_config()
+    reports = wecom_reports.fetch_reports(days, config)
+    result = draft_store.fill_week_from_wecom(week, [day.isoformat() for day in days], reports)
+    result["message"] = "已保存周报草稿。请核对内容并选择项目，尚未提交。"
+    return result
 
 
 def today():
