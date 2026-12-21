@@ -22,9 +22,16 @@
 
 ## 快速安装
 
-仓库公开，可直接克隆。需要 Git、Python 3.10+ 和目标客户端。企微扫码需要 Google Chrome。
+仓库公开。准备 Git、Python 3.10+ 和目标客户端。企业微信扫码需要 Google Chrome。
 
-**macOS / Linux · Codex**
+选择你的客户端，展开对应的安装说明。命令会克隆仓库、安装依赖并注册 MCP。已克隆过的用户可进入项目目录，直接运行对应的 `setup_mcp.py` 命令。
+
+<details>
+<summary><strong>Codex</strong> · 展开安装步骤</summary>
+
+需要 Codex CLI 可在终端运行。已有同名服务时安装器会保留原配置。
+
+**macOS / Linux**
 
 ```bash
 git clone https://github.com/aBigFace/weekly-report-workbench.git && cd weekly-report-workbench && python3 setup_mcp.py --client codex --install
@@ -36,7 +43,74 @@ git clone https://github.com/aBigFace/weekly-report-workbench.git && cd weekly-r
 git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXITCODE -eq 0) { cd weekly-report-workbench; py -3 setup_mcp.py --client codex --install }
 ```
 
-安装器创建虚拟环境、安装依赖并注册 MCP。将 `codex` 换成 `claude`、`cursor` 或 `vscode` 可配置其他客户端。重新加载客户端后即可使用。已有同名 Codex 服务会保留原配置，详情见 [MCP 安装指南](docs/mcp.md)。
+重新启动 Codex 或新建会话。 然后说「帮我写今天的日报」。
+
+</details>
+
+<details>
+<summary><strong>Claude Desktop</strong> · 展开安装步骤</summary>
+
+需要已安装 Claude Desktop。安装器会合并本机 Claude 配置。
+
+**macOS / Linux**
+
+```bash
+git clone https://github.com/aBigFace/weekly-report-workbench.git && cd weekly-report-workbench && python3 setup_mcp.py --client claude --install
+```
+
+**Windows · PowerShell**
+
+```powershell
+git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXITCODE -eq 0) { cd weekly-report-workbench; py -3 setup_mcp.py --client claude --install }
+```
+
+完全退出并重新打开 Claude Desktop。 然后说「帮我写今天的日报」。
+
+</details>
+
+<details>
+<summary><strong>Cursor</strong> · 展开安装步骤</summary>
+
+需要已安装 Cursor。安装器会合并用户级 MCP 配置。
+
+**macOS / Linux**
+
+```bash
+git clone https://github.com/aBigFace/weekly-report-workbench.git && cd weekly-report-workbench && python3 setup_mcp.py --client cursor --install
+```
+
+**Windows · PowerShell**
+
+```powershell
+git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXITCODE -eq 0) { cd weekly-report-workbench; py -3 setup_mcp.py --client cursor --install }
+```
+
+重新加载 Cursor，在 MCP 设置中查看 weekly-report。 然后说「帮我写今天的日报」。
+
+</details>
+
+<details>
+<summary><strong>VS Code</strong> · 展开安装步骤</summary>
+
+需要已安装 VS Code，并启用支持 MCP 的聊天功能。安装器会合并用户级 MCP 配置。
+
+**macOS / Linux**
+
+```bash
+git clone https://github.com/aBigFace/weekly-report-workbench.git && cd weekly-report-workbench && python3 setup_mcp.py --client vscode --install
+```
+
+**Windows · PowerShell**
+
+```powershell
+git clone https://github.com/aBigFace/weekly-report-workbench.git; if ($LASTEXITCODE -eq 0) { cd weekly-report-workbench; py -3 setup_mcp.py --client vscode --install }
+```
+
+重新加载 VS Code，在 MCP 服务列表中启动 weekly-report。 然后说「帮我写今天的日报」。
+
+</details>
+
+安装器会保留其他 MCP 服务，修改现有 JSON 配置前会创建备份。更多细节见 [MCP 安装指南](docs/mcp.md)。
 
 ## 使用方式
 
