@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="{{ csrf }}">
 <title>报告工作台</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2') }}">
 <script defer src="{{ url_for('static', filename='app.js') }}"></script>
-<script defer src="{{ url_for('static', filename='report-nav.js') }}"></script>
+<script defer src="{{ url_for('static', filename='report-nav.js', v='2') }}"></script>
 </head>
 <body>
 <header class="topbar">
@@ -14,8 +14,8 @@
 <div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3.75h8l4 4V20H5V3.75h2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 4v4.5H19M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
 <div><strong>报告工作台</strong><span>项目管理</span></div></div>
 <nav class="report-nav" aria-label="报告类型">
-<button type="button" data-view="weekly" aria-current="page">周报</button>
-<button type="button" data-view="daily">日报</button>
+<a href="?view=weekly" data-view="weekly"{% if view == 'weekly' %} aria-current="page"{% endif %}>周报</a>
+<a href="?view=daily" data-view="daily"{% if view == 'daily' %} aria-current="page"{% endif %}>日报</a>
 </nav>
 <div class="header-accounts">
 <details class="wecom-account" id="wecom-account">
@@ -49,7 +49,7 @@
 </div>
 </header>
 <main>
-<div id="weekly-view">
+<div id="weekly-view"{% if view == 'daily' %} hidden{% endif %}>
 <div class="page-intro"><div class="eyebrow">项目管理 / 周报</div><h1>填写周报</h1><p>选择项目，记录每天的工作进展。</p></div>
 <div id="weekly-session-status" class="session-status" role="status" hidden></div>
 <div class="editor-layout">
@@ -129,7 +129,7 @@
 <p id="wecom-login-message" role="status" aria-live="polite"></p>
 <button id="wecom-qr-retry" class="secondary" type="button" hidden>重新获取二维码</button>
 </dialog>
-<section id="daily-view" hidden>
+<section id="daily-view"{% if view != 'daily' %} hidden{% endif %}>
 <div class="page-intro"><div class="eyebrow">企业微信 / 日报</div><h1>填写今日日报</h1><p><time id="daily-today"></time> · 使用已保存的企微会话，通过协议提交日报。</p></div>
 <div id="daily-session-status" class="session-status" role="status" hidden></div>
 <div class="daily-layout">

@@ -1,6 +1,5 @@
 (() => {
   const find = s => document.querySelector(s);
-  const nav = document.querySelectorAll('.report-nav button');
   function showToday() {
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
       timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit'
@@ -97,22 +96,7 @@
 
     }
   }
-  for (const button of nav) button.onclick = () => {
-    const daily = button.dataset.view === 'daily';
-    find('#weekly-view').hidden = daily;
-    find('#daily-view').hidden = !daily;
-    for (const b of nav) {
-      if (b === button) b.setAttribute('aria-current','page');
-      else b.removeAttribute('aria-current');
-    }
-    window.dispatchEvent(new CustomEvent('report-view-changed', {detail:daily ? 'daily' : 'weekly'}));
-    if (daily) {
-      if (loaded) restoreDraft().catch(e => notice(e.message, true));
-      else load();
-    }
-  };
-  const initialView = new URLSearchParams(location.search).get('view');
-  if (initialView === 'daily') find('[data-view="daily"]').click();
+  if (!find('#daily-view').hidden) load();
   window.addEventListener('wecom-logged-out', () => {
     loaded = false;
     recipients.replaceChildren();

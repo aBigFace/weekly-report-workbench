@@ -74,7 +74,10 @@ def health():
 
 @app.get("/")
 def index():
-    return render_template("index.html", csrf=CSRF, has_cookie=bool(session_cookie))
+    view = request.args.get("view", "weekly")
+    if view not in ("weekly", "daily"):
+        view = "weekly"
+    return render_template("index.html", csrf=CSRF, has_cookie=bool(session_cookie), view=view)
 
 
 @app.get("/api/profile")
