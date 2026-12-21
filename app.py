@@ -24,6 +24,7 @@ from report_workbench.integrations import session_checks
 from report_workbench.core.weekly import FLOW, FORM, CHILD
 from report_workbench.paths import initialize_storage
 from report_workbench.core import daily_drafts
+from report_workbench.core import daily_schedule
 from datetime import datetime, timedelta, timezone
 
 app = Flask(__name__)
@@ -167,6 +168,21 @@ def get_drafts():
         return jsonify(load_state())
     except (OSError, ValueError):
         return jsonify(error="读取草稿失败，请检查后端 JSON 文件"), 500
+
+
+@app.route("/api/daily-schedule", methods=["GET", "POST"])
+def daily_schedule_api():
+    try:
+        if request.method == "GET":
+            return jsonify(daily_schedule.get())
+        data = request.get_json(silent=True) or {}
+        if data.get("delete") is True:
+            return jsonify(daily_schedule.remove())
+        return jsonify(daily_schedule.save(data.get("time"), data.get("days"),
+                                           data.get("mode", "remind"), data.get("enabled", True),
+                                           data.get("confirmed", False)))
+    except (ValueError, OSError) as exc:
+        return jsonify(error=str(exc)), 400
 
 
 @app.route("/api/daily-draft", methods=["GET", "POST"])

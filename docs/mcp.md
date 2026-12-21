@@ -52,3 +52,17 @@ python3 setup_mcp.py --rollback
 ## 登录验证
 
 日报只验证企业微信。周报验证企业微信和内管系统。MCP 可调用 `login_status`，传入 `report_type="daily"` 或 `report_type="weekly"`。网络连接失败时请稍后重试，登录失效时使用 `login` 重新登录对应系统。
+
+## 日报定时任务
+
+在日报页面的「汇报设置 → 日报定时任务」选择中国时区的时间、星期和执行方式，或通过 MCP 设置。
+
+```text
+请使用 MCP weekly-report 每周一到周五 18:00 提醒我核对日报草稿
+请使用 MCP weekly-report 每周一到周五 18:00 自动提交当天已保存的日报，我明确授权
+请使用 MCP weekly-report 查看、暂停或删除日报定时任务
+```
+
+工具 `get_daily_schedule` 查看设置和最近执行结果。 `set_daily_schedule` 接收 `time`、`days`（周一至周日为 1 至 7）、`mode`（`remind` 或 `submit`）和 `enabled`。启用自动提交需要用户明确授权后传 `confirmed=true`。暂停时保留时间、日期和方式并传 `enabled=false`。 `delete_daily_schedule` 删除任务并移除系统定时器。
+
+任务由本机系统定时器执行，macOS 使用 LaunchAgent，Windows 使用任务计划程序，Linux 需要用户 crontab。启用时需具备注册权限。电脑需保持开机并登录用户会话，休眠或错过执行分钟时会跳过。程序不会补发错过的日报。提醒模式会校验当天草稿并尝试显示系统通知，执行状态可在工作台查看。自动提交只使用当天已保存的草稿，需要有效企微登录和完整字段。没有草稿时不会生成或提交内容。提交前检查当天企微记录，结果不明确时不会自动重试，请先核查企微。周末和节假日仅按所选星期执行，不包含法定节假日调休规则。

@@ -23,6 +23,7 @@ from report_workbench.integrations import wecom_session
 from report_workbench.integrations import session_checks
 from report_workbench.paths import PRIVATE, initialize_storage
 from report_workbench.core import daily_drafts
+from report_workbench.core import daily_schedule
 from report_workbench.core import draft_store
 from report_workbench.core.weekly import iso_week_dates
 
@@ -86,6 +87,27 @@ def login_status(report_type: str = "weekly") -> dict:
     """验证报告所需会话。daily 仅检查企微，weekly 检查企微和内管。"""
     states = session_checks.check_report(report_type)
     return {name: state == "valid" for name, state in states.items()}
+
+
+@mcp.tool()
+def get_daily_schedule() -> dict:
+    """查看本机日报定时任务和最近执行状态。"""
+    return daily_schedule.get()
+
+
+@mcp.tool()
+def set_daily_schedule(time: str, days: list[int], mode: str = "remind",
+                       enabled: bool = True, confirmed: bool = False) -> dict:
+    """设置本机日报定时任务。时间为中国时区 HH:MM，days 为周一至周日 1 至 7。
+    remind 提醒核对草稿，submit 自动提交当天已保存草稿。
+    仅在用户明确授权自动提交后传 confirmed=True。"""
+    return daily_schedule.save(time, days, mode, enabled, confirmed)
+
+
+@mcp.tool()
+def delete_daily_schedule() -> dict:
+    """删除本机日报定时任务，保留日报草稿及执行记录。"""
+    return daily_schedule.remove()
 
 
 @mcp.tool()
